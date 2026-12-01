@@ -1,0 +1,33 @@
+---
+import type { Lang } from '../data/site';
+import { type Product, SPECIES } from '../data/products';
+import { UI, tr, href } from '../i18n/ui';
+interface Props { p: Product; lang: Lang; }
+const { p, lang } = Astro.props;
+const spec = p.onRequest
+  ? tr(UI.spec.onRequest, lang)
+  : [p.thickness && `${p.thickness} mm`, p.moisture].filter(Boolean).join(' · ');
+const moist = p.moisture ? (parseInt(p.moisture) < 12 ? 'low' : 'mid') : 'na';
+const thick = p.tMax == null ? 'na' : p.tMax < 1 ? 'veneer' : p.tMax <= 28 ? 'thin' : 'thick';
+---
+<article class="p-card"
+  data-product
+  data-cat={p.cat}
+  data-species={p.species.join(' ')}
+  data-uses={p.uses.join(' ')}
+  data-grade={p.grade ? 'abbc' : 'na'}
+  data-moist={moist}
+  data-thick={thick}
+  data-text={`${p.name.en} ${p.name.ar} ${p.name.ru} ${p.species.map((s) => SPECIES[s].name.en + ' ' + SPECIES[s].name.ar + ' ' + SPECIES[s].name.ru).join(' ')}`.toLowerCase()}>
+  <a class="media" href={href(lang, `products/${p.slug}`)}>
+    <img src={p.img} alt={tr(p.name, lang)} loading="lazy" decoding="async" width="600" height="450" />
+  </a>
+  <div class="body">
+    <h3><a href={href(lang, `products/${p.slug}`)}>{tr(p.name, lang)}</a></h3>
+    <div class="meta">{p.species.map((s) => tr(SPECIES[s].name, lang)).join(' · ')}{spec && <> · <span dir={p.onRequest ? undefined : 'ltr'}>{spec}</span></>}</div>
+    <div class="foot">
+      <button class="add" type="button" data-add={p.slug} data-source="catalogue">{tr(UI.cta.addQuote, lang)}</button>
+      {p.gost && <span class="tag green">GOST</span>}
+    </div>
+  </div>
+</article>
