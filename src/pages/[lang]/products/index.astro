@@ -1,0 +1,163 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { LANGS, type Lang } from '../../../data/site';
+import { PRODUCTS, CATS, SPECIES, USES, type Cat, type Species, type Use } from '../../../data/products';
+import { UI, tr, href } from '../../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+
+const C = {
+  title: { en: 'Timber catalogue: decking, flooring, boards and veneer', ar: 'كتالوج الأخشاب: أرضيات خارجية وداخلية وألواح وقشرة', ru: 'Каталог: террасная и половая доска, пиломатериалы, шпон' },
+  desc: {
+    en: 'Browse Forest Grand timber for the UAE and GCC: larch decking, planken, flooring boards, oak, ash and elm boards, natural veneer. Filter by species, use, moisture and size. Add to a quote.',
+    ar: 'تصفّح أخشاب فورست غراند للإمارات والخليج: أرضيات لاركس وبلانكن وألواح أرضيات وألواح بلوط ومُرّان ودردار وقشرة طبيعية. صفِّ حسب النوع والاستخدام والرطوبة والمقاس وأضف إلى عرض السعر.',
+    ru: 'Каталог Forest Grand для ОАЭ и стран Залива: террасная доска из лиственницы, планкен, половая доска, доска из дуба, ясеня и вяза, шпон. Фильтры по породе, применению, влажности и размеру.',
+  },
+  h1: { en: 'The Forest Grand catalogue', ar: 'كتالوج فورست غراند', ru: 'Каталог Forest Grand' },
+  sub: {
+    en: 'Specifications from our own catalogue. Every item is made to order: custom sizes, moisture and packing on request.',
+    ar: 'المواصفات من كتالوجنا الخاص. كل منتج يُصنع حسب الطلب: مقاسات ورطوبة وتغليف خاص عند الطلب.',
+    ru: 'Характеристики из нашего каталога. Всё под заказ: размеры, влажность и упаковка по запросу.',
+  },
+  search: { en: 'Search: larch, oak, decking…', ar: 'ابحث: لاركس، بلوط، أرضيات…', ru: 'Поиск: лиственница, дуб, терраса…' },
+  type: { en: 'Product type', ar: 'نوع المنتج', ru: 'Тип продукции' },
+  species: { en: 'Species', ar: 'نوع الخشب', ru: 'Порода' },
+  use: { en: 'Use', ar: 'الاستخدام', ru: 'Применение' },
+  moisture: { en: 'Moisture', ar: 'الرطوبة', ru: 'Влажность' },
+  thick: { en: 'Thickness', ar: 'السماكة', ru: 'Толщина' },
+  grade: { en: 'Grade', ar: 'الدرجة', ru: 'Сорт' },
+  all: { en: 'All', ar: 'الكل', ru: 'Все' },
+  filters: { en: 'Filters', ar: 'التصفية', ru: 'Фильтры' },
+  reset: { en: 'Reset', ar: 'إعادة ضبط', ru: 'Сбросить' },
+  results: { en: 'products', ar: 'منتج', ru: 'позиций' },
+  none: { en: 'No products match these filters. Ask the Timber Advisor, or reset the filters.', ar: 'لا توجد منتجات تطابق هذه الخيارات. اسأل مستشار الأخشاب أو أعد ضبط التصفية.', ru: 'Ничего не найдено. Спросите помощника или сбросьте фильтры.' },
+  mLow: { en: '8–12% (joinery)', ar: '8–12% (نجارة)', ru: '8–12% (столярка)' },
+  mMid: { en: '12–16% (construction)', ar: '12–16% (بناء)', ru: '12–16% (стройка)' },
+  mNa: { en: 'On request / natural', ar: 'عند الطلب / طبيعية', ru: 'По запросу / естественная' },
+  tVen: { en: 'Veneer (0.5–0.6 mm)', ar: 'قشرة (0.5–0.6 مم)', ru: 'Шпон (0,5–0,6 мм)' },
+  tThin: { en: 'Up to 28 mm', ar: 'حتى 28 مم', ru: 'До 28 мм' },
+  tThick: { en: 'Up to 50 mm', ar: 'حتى 50 مم', ru: 'До 50 мм' },
+  priceH: { en: 'Need the price list?', ar: 'تحتاج قائمة الأسعار؟', ru: 'Нужен прайс-лист?' },
+  priceP: { en: 'Prices depend on volume, grade and delivery terms. Tell us your project and we send a current price list or a commercial offer within 24 hours.', ar: 'تعتمد الأسعار على الكمية والدرجة وشروط التسليم. أخبرونا بمشروعكم ونرسل قائمة أسعار محدّثة أو عرضاً تجارياً خلال 24 ساعة.', ru: 'Цена зависит от объёма, сорта и условий поставки. Расскажите о проекте, и мы пришлём актуальный прайс или КП в течение 24 часов.' },
+};
+const cats = Object.keys(CATS) as Cat[];
+const species: Species[] = ['spruce', 'larch', 'oak', 'ash', 'elm', 'birch', 'maple', 'linden'];
+const uses = Object.keys(USES) as Use[];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'ItemList', name: t(C.h1),
+  itemListElement: PRODUCTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${Astro.site}${href(lang, 'products/' + p.slug).slice(1)}`, name: tr(p.name, lang) })),
+};
+---
+<Base lang={lang} path="products" title={C.title} description={C.desc} jsonld={[ld]}>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb"><a href={href(lang)}>Forest Grand</a><span>/</span><span>{tr(UI.nav.products, lang)}</span></nav>
+      <h1>{t(C.h1)}</h1>
+      <p class="lead">{t(C.sub)}</p>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap catalog-layout">
+      <aside>
+        <input class="search" type="search" placeholder={t(C.search)} data-search aria-label={t(C.search)} />
+        <div class="row" style="margin-top:12px;justify-content:space-between">
+          <button class="btn btn-ghost btn-sm filters-toggle" type="button" data-filters-toggle><Icon name="filter" class="icon-sm" /> {t(C.filters)}</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-reset>{t(C.reset)}</button>
+        </div>
+        <div class="filters-panel" data-filters-panel style="margin-top:16px">
+          <div class="filters">
+            <div class="filter-group"><h4>{t(C.type)}</h4><div class="chips" data-group="cat">
+              {cats.map((c) => <button class="chip" type="button" data-val={c} aria-pressed="false">{tr(CATS[c], lang)}</button>)}
+            </div></div>
+            <div class="filter-group"><h4>{t(C.species)}</h4><div class="chips" data-group="species">
+              {species.map((s) => <button class="chip" type="button" data-val={s} aria-pressed="false">{tr(SPECIES[s].name, lang)}</button>)}
+            </div></div>
+            <div class="filter-group"><h4>{t(C.use)}</h4><div class="chips" data-group="uses">
+              {uses.map((u) => <button class="chip" type="button" data-val={u} aria-pressed="false">{tr(USES[u], lang)}</button>)}
+            </div></div>
+            <div class="filter-group"><h4>{t(C.moisture)}</h4><div class="chips" data-group="moist">
+              <button class="chip" type="button" data-val="low" aria-pressed="false">{t(C.mLow)}</button>
+              <button class="chip" type="button" data-val="mid" aria-pressed="false">{t(C.mMid)}</button>
+              <button class="chip" type="button" data-val="na" aria-pressed="false">{t(C.mNa)}</button>
+            </div></div>
+            <div class="filter-group"><h4>{t(C.thick)}</h4><div class="chips" data-group="thick">
+              <button class="chip" type="button" data-val="veneer" aria-pressed="false">{t(C.tVen)}</button>
+              <button class="chip" type="button" data-val="thin" aria-pressed="false">{t(C.tThin)}</button>
+              <button class="chip" type="button" data-val="thick" aria-pressed="false">{t(C.tThick)}</button>
+            </div></div>
+            <div class="filter-group"><h4>{t(C.grade)}</h4><div class="chips" data-group="grade">
+              <button class="chip" type="button" data-val="abbc" aria-pressed="false">AB/BC</button>
+            </div></div>
+          </div>
+        </div>
+      </aside>
+      <div>
+        <div class="result-bar">
+          <span class="muted"><b data-count>{PRODUCTS.length}</b> {t(C.results)}</span>
+          <a class="btn btn-ghost btn-sm" href={href(lang, 'advisor')}><Icon name="spark" class="icon-sm" /> {tr(UI.cta.advisor, lang)}</a>
+        </div>
+        <div class="grid catalog-grid" data-grid>
+          {PRODUCTS.map((p) => <ProductCard p={p} lang={lang} />)}
+        </div>
+        <div class="empty" data-empty hidden>{t(C.none)}</div>
+        <div class="card card-pad" style="margin-top:36px">
+          <div class="split" style="align-items:center">
+            <div><h3>{t(C.priceH)}</h3><p class="muted" style="margin:0">{t(C.priceP)}</p></div>
+            <div class="row" style="justify-content:flex-end">
+              <a class="btn btn-wa" data-wa data-wa-text={tr(UI.cta.priceList, lang)} href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.priceList, lang)}</a>
+              <a class="btn btn-ghost" href={href(lang, 'quote')}>{tr(UI.nav.quote, lang)}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline slot="scripts">
+    (function () {
+      var state = { cat: [], species: [], uses: [], moist: [], thick: [], grade: [] };
+      var q = '';
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-product]'));
+      var params = new URLSearchParams(location.search);
+      Object.keys(state).forEach(function (k) { var v = params.get(k); if (v) state[k] = v.split(','); });
+      function apply() {
+        var n = 0;
+        cards.forEach(function (c) {
+          var ok = Object.keys(state).every(function (k) {
+            if (!state[k].length) return true;
+            var attr = (c.getAttribute('data-' + k) || '').split(' ');
+            return state[k].some(function (v) { return attr.indexOf(v) > -1; });
+          });
+          if (ok && q) ok = (c.getAttribute('data-text') || '').indexOf(q) > -1;
+          c.hidden = !ok; if (ok) { n++; c.classList.add('in'); }
+        });
+        document.querySelector('[data-count]').textContent = n;
+        document.querySelector('[data-empty]').hidden = n > 0;
+        document.querySelectorAll('[data-group]').forEach(function (g) {
+          var k = g.getAttribute('data-group');
+          g.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', state[k].indexOf(b.getAttribute('data-val')) > -1 ? 'true' : 'false'); });
+        });
+        var p = new URLSearchParams();
+        Object.keys(state).forEach(function (k) { if (state[k].length) p.set(k, state[k].join(',')); });
+        history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+      }
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-group] .chip');
+        if (b) {
+          var k = b.parentNode.getAttribute('data-group'), v = b.getAttribute('data-val');
+          var i = state[k].indexOf(v); i > -1 ? state[k].splice(i, 1) : state[k].push(v);
+          apply();
+        }
+        if (e.target.closest('[data-reset]')) { Object.keys(state).forEach(function (k) { state[k] = []; }); q = ''; document.querySelector('[data-search]').value = ''; apply(); }
+        if (e.target.closest('[data-filters-toggle]')) document.querySelector('[data-filters-panel]').classList.toggle('open');
+      });
+      document.querySelector('[data-search]').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); apply(); });
+      apply();
+    })();
+  </script>
+</Base>
