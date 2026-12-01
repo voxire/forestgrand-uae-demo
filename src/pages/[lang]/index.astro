@@ -88,7 +88,6 @@ const speciesLine = (['oak', 'ash', 'elm', 'larch', 'spruce', 'birch', 'maple', 
       </div>
     </div>
     <span class="credit">{tr(ILLUSTRATIVE, lang)}</span>
-    <div class="plank-stop hero-stop" data-plank-stop data-rot="-7"></div>
   </section>
 
   <section class="wood">
@@ -105,7 +104,7 @@ const speciesLine = (['oak', 'ash', 'elm', 'larch', 'spruce', 'birch', 'maple', 
   <section class="section">
     <div class="wrap split narrow">
       <div class="reveal">
-        <div class="plank-stop" data-plank-stop data-rot="0" style="width:110px;margin-bottom:34px"></div>
+        <div class="grain" data-grain aria-hidden="true"><span>01</span><i></i></div>
         <span class="label">Forest Grand</span>
         <h2>{t(C.introH)}</h2>
         <p class="lead">{t(C.introP)}</p>
@@ -117,11 +116,11 @@ const speciesLine = (['oak', 'ash', 'elm', 'larch', 'spruce', 'birch', 'maple', 
 
   <section class="section">
     <div class="wrap">
+      <div class="grain" data-grain aria-hidden="true"><span>02</span><i></i></div>
       <div class="head-row">
         <h2>{t(C.productsH)}</h2>
         <a class="link" href={href(lang, 'products')}>{tr(UI.cta.allProducts, lang)} <Icon name="arrow" class="icon-sm flip" /></a>
       </div>
-      <div class="plank-stop" data-plank-stop data-rot="0" style="width:100%;margin:-8px 0 28px"></div>
       <div class="grid cat-grid" data-stagger>
         {cats.map((c) => (
           <a class="cat-tile" href={`${href(lang, 'products')}?cat=${c.k}`}>
@@ -156,7 +155,7 @@ const speciesLine = (['oak', 'ash', 'elm', 'larch', 'spruce', 'birch', 'maple', 
   <section class="band">
     <img data-parallax="0.12" src={STOCK.atrium} alt="" loading="lazy" />
     <span class="credit">{tr(ILLUSTRATIVE, lang)}</span>
-    <div class="wrap"><div class="plank-stop" data-plank-stop data-rot="4" style="width:240px;margin-bottom:24px"></div><h2>{t(C.gulfH)}</h2><p>{t(C.gulfP)}</p></div>
+    <div class="wrap"><div class="grain" data-grain aria-hidden="true"><span>03</span><i></i></div><h2>{t(C.gulfH)}</h2><p>{t(C.gulfP)}</p></div>
   </section>
 
   <section class="section">
@@ -190,7 +189,7 @@ const speciesLine = (['oak', 'ash', 'elm', 'larch', 'spruce', 'birch', 'maple', 
         <a class="btn btn-primary" style="margin-top:16px" href={href(lang, 'advisor')}>{tr(UI.cta.advisor, lang)}</a>
       </div>
       <div class="reveal">
-        <div class="plank-stop" data-plank-stop data-rot="0" style="width:140px;margin-bottom:34px"></div>
+        <div class="grain" data-grain aria-hidden="true"><span>04</span><i></i></div>
         <h2>{t(C.delH)}</h2>
         <table class="spec" style="margin-top:8px">
           <tbody>{C.del.map(([k, v]) => <tr><th>{t(k)}</th><td>{t(v)}</td></tr>)}</tbody>
@@ -203,5 +202,4 @@ const speciesLine = (['oak', 'ash', 'elm', 'larch', 'spruce', 'birch', 'maple', 
       </div>
     </div>
   </section>
-  <div class="plank" data-plank aria-hidden="true"><i></i></div>
 </Base>
