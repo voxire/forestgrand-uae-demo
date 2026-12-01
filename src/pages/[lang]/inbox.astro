@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, type Lang } from '../../data/site';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'Sales inbox (preview)', ar: 'صندوق المبيعات (معاينة)', ru: 'Входящие отдела продаж (превью)' },
+  desc: { en: 'Preview of how Forest Grand sales receives each quote request.', ar: 'معاينة لكيفية استلام فريق مبيعات فورست غراند لكل طلب.', ru: 'Как отдел продаж Forest Grand получает каждый запрос.' },
+  sub: { en: 'What the Forest Grand team sees for every request: product, quantity, city, buyer type and preferred contact, ready to answer in one tap.', ar: 'ما يراه فريق فورست غراند لكل طلب: المنتج والكمية والمدينة ونوع المشتري ووسيلة التواصل المفضلة، جاهزاً للرد بلمسة واحدة.', ru: 'Что видит команда Forest Grand по каждому запросу: продукция, объём, город, тип покупателя и способ связи. Ответ в одно касание.' },
+  note: { en: 'Preview only. Requests you send from this device appear at the top; the others are sample data. In the live site this connects to email, WhatsApp Business and a CRM.', ar: 'معاينة فقط. تظهر الطلبات المرسلة من هذا الجهاز في الأعلى، والباقي بيانات نموذجية. في الموقع الفعلي يرتبط ذلك بالبريد وواتساب للأعمال ونظام إدارة العملاء.', ru: 'Только превью. Запросы с этого устройства появляются сверху, остальные: пример. В рабочей версии всё подключается к почте, WhatsApp Business и CRM.' },
+  kNew: { en: 'New this week', ar: 'جديد هذا الأسبوع', ru: 'Новых за неделю' },
+  kVol: { en: 'm³ requested', ar: 'م³ مطلوبة', ru: 'м³ запрошено' },
+  kTop: { en: 'Top city', ar: 'المدينة الأعلى', ru: 'Топ-город' },
+  kSrc: { en: 'From the advisor', ar: 'من المستشار', ru: 'Через помощника' },
+};
+const L = {
+  sample: { en: 'Sample', ar: 'نموذج', ru: 'Пример' },
+  yours: { en: 'Sent from this device', ar: 'أُرسل من هذا الجهاز', ru: 'С этого устройства' },
+  buyer: { en: 'Buyer type', ar: 'نوع المشتري', ru: 'Тип покупателя' },
+  company: { en: 'Company', ar: 'الشركة', ru: 'Компания' },
+  contact: { en: 'Contact', ar: 'جهة الاتصال', ru: 'Контакт' },
+  pref: { en: 'Preferred contact', ar: 'التواصل المفضل', ru: 'Способ связи' },
+  city: { en: 'Delivery city', ar: 'مدينة التسليم', ru: 'Город доставки' },
+  port: { en: 'Port and terms', ar: 'الميناء والشروط', ru: 'Порт и условия' },
+  when: { en: 'Needed', ar: 'موعد الحاجة', ru: 'Срок' },
+  lang: { en: 'Language', ar: 'اللغة', ru: 'Язык' },
+  source: { en: 'Source', ar: 'المصدر', ru: 'Источник' },
+  product: { en: 'Product', ar: 'المنتج', ru: 'Позиция' },
+  qty: { en: 'Qty, m³', ar: 'الكمية، م³', ru: 'Объём, м³' },
+  notes: { en: 'Notes', ar: 'ملاحظات', ru: 'Примечание' },
+  total: { en: 'Total', ar: 'الإجمالي', ru: 'Итого' },
+  message: { en: 'Message', ar: 'الرسالة', ru: 'Сообщение' },
+  next: { en: 'Suggested next step', ar: 'الخطوة التالية المقترحة', ru: 'Следующий шаг' },
+  reply: { en: 'Reply on WhatsApp', ar: 'الرد عبر واتساب', ru: 'Ответить в WhatsApp' },
+  quoted: { en: 'Mark as quoted', ar: 'تمييز كمُسعَّر', ru: 'Отметить: КП отправлено' },
+  assign: { en: 'Assign', ar: 'إسناد', ru: 'Назначить' },
+  status: { new: { en: 'New', ar: 'جديد', ru: 'Новый' }, quoted: { en: 'Quoted', ar: 'تم التسعير', ru: 'КП отправлено' } },
+  src: { quote: { en: 'Quote cart', ar: 'سلة عرض السعر', ru: 'Корзина запроса' }, advisor: { en: 'Timber Advisor', ar: 'مستشار الأخشاب', ru: 'Помощник' }, contact: { en: 'Contact form', ar: 'نموذج التواصل', ru: 'Форма контакта' } },
+  project: { en: 'Project', ar: 'المشروع', ru: 'Проект' },
+  nextQuote: { en: 'Send a commercial offer for {p} with CIF price to {c}. Confirm sizes and lead time.', ar: 'أرسل عرضاً تجارياً لـ {p} بسعر CIF إلى {c}، وأكّد المقاسات ومدة التسليم.', ru: 'Отправить КП на {p} с ценой CIF до {c}. Подтвердить размеры и срок.' },
+  nextAdvisor: { en: 'Call back on WhatsApp, confirm volume and city, then send the offer for {p}.', ar: 'تواصل عبر واتساب لتأكيد الكمية والمدينة، ثم أرسل العرض لـ {p}.', ru: 'Связаться в WhatsApp, уточнить объём и город, затем отправить КП на {p}.' },
+  nextContact: { en: 'Reply within the hour with the price list.', ar: 'الرد خلال ساعة بقائمة الأسعار.', ru: 'Ответить в течение часа и выслать прайс-лист.' },
+  empty: { en: 'No requests yet.', ar: 'لا توجد طلبات بعد.', ru: 'Запросов пока нет.' },
+};
+const LI = Object.fromEntries(Object.entries(L).map(([k, v]: any) => [k, v.en !== undefined ? t(v) : Object.fromEntries(Object.entries(v).map(([k2, v2]: any) => [k2, t(v2)]))]));
+// Sample requests: synthetic, clearly labelled. No real companies or people.
+const SAMPLES = [
+  { id: 'FG-S1042', sample: true, createdAt: '2026-11-30T09:12:00+04:00', lang: 'en', source: 'quote', status: 'new', buyer: { en: 'Fit-out or joinery firm', ar: 'شركة تشطيبات أو نجارة', ru: 'Отделка или столярное производство' }, company: 'Sample Fit-Out Co. (demo)', name: 'Demo Buyer A', phone: '+971 50 000 0001', email: 'buyer.a@example.com', pref: 'WhatsApp', city: { en: 'Dubai, UAE', ar: 'دبي، الإمارات', ru: 'Дубай, ОАЭ' }, port: 'Jebel Ali', incoterm: 'CIF', timing: { en: 'Within 1–2 months', ar: 'خلال شهر إلى شهرين', ru: 'В течение 1–2 месяцев' }, items: [{ slug: 'oak-planed-board', qty: 44, note: '40×150×3000 mm' }, { slug: 'ash-planed-board', qty: 20, note: '' }], message: { en: 'Villa project in Dubai Hills: doors and stair treads.', ar: 'مشروع فيلا: أبواب ودرجات سلالم.', ru: 'Вилла: двери и ступени.' } },
+  { id: 'FG-S1041', sample: true, createdAt: '2026-11-29T16:40:00+04:00', lang: 'ar', source: 'advisor', status: 'new', buyer: { en: 'Contractor or developer', ar: 'مقاول أو مطوّر', ru: 'Подрядчик или девелопер' }, company: 'Demo Contracting (sample)', name: 'Demo Buyer B', phone: '+971 50 000 0002', email: '', pref: 'WhatsApp', city: { en: 'Abu Dhabi, UAE', ar: 'أبوظبي، الإمارات', ru: 'Абу-Даби, ОАЭ' }, port: 'Khalifa Port', incoterm: 'CFR', timing: { en: 'Within 3–6 months', ar: 'خلال 3 إلى 6 أشهر', ru: 'Через 3–6 месяцев' }, project: { en: 'Deck or pool surround · Around a pool', ar: 'تراس أو محيط مسبح · حول مسبح', ru: 'Терраса · у бассейна' }, items: [{ slug: 'decking-board-larch', qty: 80, note: '28×140' }, { slug: 'thermowood', qty: 0, note: '' }], message: { en: 'Pool decks for 12 villas.', ar: 'أرضيات مسابح لـ 12 فيلا.', ru: 'Террасы у бассейнов для 12 вилл.' } },
+  { id: 'FG-S1039', sample: true, createdAt: '2026-11-28T11:05:00+04:00', lang: 'ru', source: 'quote', status: 'quoted', buyer: { en: 'Trader or distributor', ar: 'تاجر أو موزّع', ru: 'Трейдер или дистрибьютор' }, company: 'Demo Trading LLC (sample)', name: 'Demo Buyer C', phone: '+971 50 000 0003', email: 'buyer.c@example.com', pref: 'Email', city: { en: 'Dammam, Saudi Arabia', ar: 'الدمام، السعودية', ru: 'Даммам, Саудовская Аравия' }, port: 'King Abdulaziz Port', incoterm: 'CIF', timing: { en: 'Planning / budgeting', ar: 'مرحلة التخطيط والميزانية', ru: 'Планирование бюджета' }, items: [{ slug: 'spruce-edged-board', qty: 132, note: '3 × 40ft' }, { slug: 'larch-edged-board', qty: 44, note: '' }], message: { en: 'Regular monthly supply, please quote per container.', ar: 'توريد شهري منتظم، يرجى التسعير لكل حاوية.', ru: 'Регулярные поставки, цена за контейнер.' } },
+];
+const samples = SAMPLES.map((s) => ({ ...s, buyer: t(s.buyer), city: t(s.city), timing: t(s.timing), message: t(s.message), project: s.project ? t(s.project) : '' }));
+---
+<Base lang={lang} path="inbox" title={C.title} description={C.desc} embedProducts noindex>
+  <section class="page-hero"><div class="wrap"><span class="eyebrow"><Icon name="inbox" class="icon-sm" /> {tr(UI.footer.demo, lang)}</span><h1>{t(C.title)}</h1><p class="lead">{t(C.sub)}</p></div></section>
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats four" style="margin-bottom:20px" data-kpis>
+        <div class="stat"><b data-k="new">0</b><span>{t(C.kNew)}</span></div>
+        <div class="stat"><b data-k="vol" dir="ltr">0</b><span>{t(C.kVol)}</span></div>
+        <div class="stat"><b data-k="top">–</b><span>{t(C.kTop)}</span></div>
+        <div class="stat"><b data-k="adv">0</b><span>{t(C.kSrc)}</span></div>
+      </div>
+      <div class="inbox">
+        <div class="inbox-list" data-list></div>
+        <div class="card card-pad" data-detail></div>
+      </div>
+      <p class="faint small" style="margin-top:14px">{t(C.note)}</p>
+    </div>
+  </section>
+  <script is:inline type="application/json" id="fg-inbox" slot="scripts" set:html={JSON.stringify({ L: LI, samples, langNames: { en: 'English', ar: 'العربية', ru: 'Русский' } })} />
+  <script is:inline slot="scripts">
+    (function () {
+      var D = JSON.parse(document.getElementById('fg-inbox').textContent), L = D.L;
+      var P = {}; FG.products().forEach(function (p) { P[p.slug] = p; });
+      var status = FG.store.get('fg-inbox-status', {});
+      var mine = FG.store.get('fg-requests', []).map(function (r) { r.status = r.status || 'new'; return r; });
+      var all = mine.concat(D.samples); var cur = all[0] ? all[0].id : null;
+      function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+      function st(r) { return status[r.id] || r.status || 'new'; }
+      function fmt(iso) { try { return new Date(iso).toLocaleString(FG.S.lang === 'ar' ? 'ar-AE' : FG.S.lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; } }
+      function itemsOf(r) { return (r.items || []).map(function (i) { return { name: i.name || (P[i.slug] || {}).name || i.slug, qty: Number(i.qty) || 0, note: i.note || '' }; }); }
+      function total(r) { return itemsOf(r).reduce(function (a, i) { return a + i.qty; }, 0); }
+      function kpis() {
+        var vol = all.reduce(function (a, r) { return a + total(r); }, 0); var cities = {};
+        all.forEach(function (r) { if (r.city) { var c = String(r.city).split(',')[0]; cities[c] = (cities[c] || 0) + 1; } });
+        var top = Object.keys(cities).sort(function (a, b) { return cities[b] - cities[a]; })[0] || '–';
+        document.querySelector('[data-k="new"]').textContent = all.filter(function (r) { return st(r) === 'new'; }).length;
+        document.querySelector('[data-k="vol"]').textContent = vol;
+        document.querySelector('[data-k="top"]').textContent = top;
+        document.querySelector('[data-k="adv"]').textContent = all.filter(function (r) { return r.source === 'advisor'; }).length;
+      }
+      function list() {
+        var box = document.querySelector('[data-list]');
+        if (!all.length) { box.innerHTML = '<div class="inbox-row">' + esc(L.empty) + '</div>'; return; }
+        box.innerHTML = all.map(function (r) {
+          var first = itemsOf(r)[0];
+          return '<button class="inbox-row" type="button" data-id="' + r.id + '" aria-current="' + (r.id === cur ? 'true' : 'false') + '"><div class="top"><span>' + (st(r) === 'new' ? '<i class="dot-new"></i>' : '') + esc(r.id) + ' · ' + esc(L.src[r.source] || r.source) + '</span><span>' + esc(fmt(r.createdAt)) + '</span></div>' +
+            '<b>' + esc(r.company || r.name || r.project || L.src[r.source]) + '</b><div class="small muted">' + esc(first ? first.name + (first.qty ? ' · ' + first.qty + ' m³' : '') : (r.topic || '')) + (r.city ? ' · ' + esc(String(r.city).split(',')[0]) : '') + '</div>' +
+            '<div class="tags" style="margin-top:6px"><span class="tag ' + (r.sample ? '' : 'green') + '">' + esc(r.sample ? L.sample : L.yours) + '</span><span class="tag">' + esc(L.status[st(r)]) + '</span></div></button>';
+        }).join('');
+      }
+      function nextStep(r) {
+        var p = (itemsOf(r)[0] || {}).name || '';
+        if (r.source === 'advisor') return L.nextAdvisor.replace('{p}', p);
+        if (r.source === 'contact') return L.nextContact;
+        return L.nextQuote.replace('{p}', p).replace('{c}', r.port || r.city || '');
+      }
+      function detail() {
+        var r = all.find(function (x) { return x.id === cur; }); var box = document.querySelector('[data-detail]');
+        if (!r) { box.innerHTML = esc(L.empty); return; }
+        var its = itemsOf(r);
+        var kv = [[L.buyer, r.buyer], [L.company, r.company], [L.contact, [r.name, r.phone, r.email].filter(Boolean).join(' · ')], [L.pref, r.pref], [L.city, r.city], [L.port, [r.port, r.incoterm].filter(Boolean).join(' · ')], [L.when, r.timing], [L.project, [r.project, r.setting, r.priority, r.volume].filter(Boolean).join(' · ')], [L.lang, D.langNames[r.lang] || r.lang], [L.source, L.src[r.source]]].filter(function (x) { return x[1]; });
+        var phone = String(r.phone || '').replace(/\D/g, '');
+        box.innerHTML = '<div class="row" style="justify-content:space-between"><div><span class="faint small">' + esc(r.id) + ' · ' + esc(fmt(r.createdAt)) + '</span><h2 style="font-size:1.4rem;margin:4px 0 0">' + esc(r.company || r.name || L.src[r.source]) + '</h2></div><span class="tag ' + (st(r) === 'new' ? 'green' : 'brass') + '">' + esc(L.status[st(r)]) + '</span></div>' +
+          '<div class="kv" style="margin-top:16px">' + kv.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' +
+          (its.length ? '<table class="table" style="margin-top:16px"><thead><tr><th>' + esc(L.product) + '</th><th>' + esc(L.qty) + '</th><th>' + esc(L.notes) + '</th></tr></thead><tbody>' + its.map(function (i) { return '<tr><td>' + esc(i.name) + '</td><td dir="ltr">' + (i.qty || '–') + '</td><td>' + esc(i.note) + '</td></tr>'; }).join('') + '<tr><td><b>' + esc(L.total) + '</b></td><td dir="ltr"><b>' + total(r) + '</b></td><td></td></tr></tbody></table>' : '') +
+          (r.message ? '<p style="margin-top:14px"><b>' + esc(L.message) + ':</b> ' + esc(r.message) + '</p>' : '') +
+          '<div class="notice gulf" style="margin-top:14px"><strong>' + esc(L.next) + '</strong>' + esc(nextStep(r)) + '</div>' +
+          '<div class="row" style="margin-top:16px"><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + phone + '"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12l16-8-6 16-2-6z"/></svg> ' + esc(L.reply) + '</a>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-quoted>' + esc(L.quoted) + '</button><button class="btn btn-ghost btn-sm" type="button" disabled>' + esc(L.assign) + ' ▾</button></div>';
+      }
+      document.addEventListener('click', function (e) {
+        var row = e.target.closest('[data-id]'); if (row) { cur = row.getAttribute('data-id'); list(); detail(); if (window.innerWidth < 980) document.querySelector('[data-detail]').scrollIntoView({ behavior: 'smooth' }); }
+        if (e.target.closest('[data-quoted]')) { status[cur] = 'quoted'; FG.store.set('fg-inbox-status', status); list(); detail(); kpis(); }
+      });
+      kpis(); list(); detail();
+    })();
+  </script>
+</Base>
