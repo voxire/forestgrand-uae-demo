@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, SITE_IMG, type Lang } from '../../data/site';
+import { PRODUCTS, SPECIES } from '../../data/products';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'Quality, standards and documents', ar: 'الجودة والمعايير والمستندات', ru: 'Качество, стандарты и документы' },
+  desc: { en: 'Forest Grand quality: softwood lumber to GOST 8486-86, grades I to III, kiln-dried moisture per product, ±0.5 mm cutting accuracy, and the documents UAE buyers need.', ar: 'جودة فورست غراند: أخشاب ليّنة وفق GOST 8486-86 بالدرجات I إلى III، ورطوبة محددة لكل منتج، ودقة نشر ±0.5 مم، والمستندات التي يحتاجها مشترو الإمارات.', ru: 'Качество Forest Grand: хвойные пиломатериалы по ГОСТ 8486-86, сорта I–III, влажность по каждой позиции, точность ±0,5 мм и документы для покупателей в ОАЭ.' },
+  sub: { en: 'We show only what we can prove. Here is how we grade, dry and document every shipment.', ar: 'لا نعرض إلا ما يمكننا إثباته. إليكم كيف نفرز ونجفف ونوثّق كل شحنة.', ru: 'Мы показываем только то, что можем подтвердить. Вот как мы сортируем, сушим и документируем каждую партию.' },
+  stdH: { en: 'Standards and grading', ar: 'المعايير والفرز', ru: 'Стандарты и сортировка' },
+  std: [
+    { h: { en: 'GOST 8486-86', ar: 'معيار GOST 8486-86', ru: 'ГОСТ 8486-86' }, p: { en: 'The Russian standard for softwood (coniferous) lumber. Our spruce and larch lumber is produced to it.', ar: 'المعيار الروسي للأخشاب الليّنة (المخروطية). تُنتج أخشاب التنوب واللاركس لدينا وفقه.', ru: 'Стандарт на пиломатериалы хвойных пород. По нему выпускаются наши ель и лиственница.' } },
+    { h: { en: 'Grades I to III · AB/BC', ar: 'الدرجات I إلى III · AB/BC', ru: 'Сорта I–III · AB/BC' }, p: { en: 'Products are offered in grades I to III; our export catalogue lists grade AB/BC for each item.', ar: 'تُعرض المنتجات بالدرجات I إلى III، ويذكر كتالوج التصدير الدرجة AB/BC لكل منتج.', ru: 'Продукция сортов I–III; в экспортном каталоге для каждой позиции указан сорт AB/BC.' } },
+    { h: { en: '±0.5 mm cutting accuracy', ar: 'دقة نشر ±0.5 مم', ru: 'Точность распила ±0,5 мм' }, p: { en: 'Precision from our Krafter saw line, so sizes arrive as ordered.', ar: 'دقة من خط نشر Krafter لتصل المقاسات كما طُلبت.', ru: 'Точность линии Krafter: размеры соответствуют заказу.' } },
+    { h: { en: 'Automatic kiln drying', ar: 'تجفيف آلي في الأفران', ru: 'Автоматическая камерная сушка' }, p: { en: '40 kilns; moisture is stated for every board product below.', ar: '40 فرناً؛ والرطوبة محددة لكل منتج ألواح أدناه.', ru: '40 камер; влажность указана для каждой доски ниже.' } },
+  ],
+  moistH: { en: 'Moisture by product', ar: 'الرطوبة حسب المنتج', ru: 'Влажность по позициям' },
+  prod: { en: 'Product', ar: 'المنتج', ru: 'Позиция' },
+  recH: { en: 'Recognition', ar: 'الاعتراف والعضويات', ru: 'Признание' },
+  recP: { en: 'Regional programmes Forest Grand takes part in. These are recognitions, not product certifications.', ar: 'برامج إقليمية تشارك فيها فورست غراند. هذه شهادات تقدير وليست شهادات منتجات.', ru: 'Региональные программы, в которых участвует Forest Grand. Это знаки признания, а не сертификаты продукции.' },
+  rec: [
+    { img: SITE_IMG.badgeSpv, l: { en: 'Resident of the Free Port of Vladivostok (since 2018)', ar: 'مقيم في ميناء فلاديفوستوك الحر (منذ 2018)', ru: 'Резидент Свободного порта Владивосток (с 2018 года)' } },
+    { img: SITE_IMG.badgePrimorye, l: { en: '"Made in Primorye" regional mark', ar: 'علامة «صُنع في بريموريه» الإقليمية', ru: 'Региональный знак «Сделано в Приморье»' } },
+    { img: SITE_IMG.badgeProductivity, l: { en: 'Participant, national "Labour Productivity" project', ar: 'مشارك في المشروع الوطني «إنتاجية العمل»', ru: 'Участник нацпроекта «Производительность труда»' } },
+  ],
+  docsH: { en: 'Documents', ar: 'المستندات', ru: 'Документы' },
+  docs: [
+    { h: { en: 'Company profile', ar: 'ملف الشركة', ru: 'Профиль компании' }, p: { en: 'Facts, capacity, range and contacts in one printable PDF.', ar: 'الحقائق والطاقة والتشكيلة وجهات الاتصال في ملف PDF قابل للطباعة.', ru: 'Факты, мощности, ассортимент и контакты в одном PDF.' }, link: 'profile' },
+    { h: { en: 'Product spec sheets', ar: 'أوراق مواصفات المنتجات', ru: 'Спецификации продукции' }, p: { en: 'Every product page prints as a one-page spec sheet.', ar: 'كل صفحة منتج تُطبع كورقة مواصفات من صفحة واحدة.', ru: 'Каждая карточка товара печатается как спецификация на одну страницу.' }, link: 'products' },
+    { h: { en: 'Export documents', ar: 'مستندات التصدير', ru: 'Экспортные документы' }, p: { en: '[To confirm with Forest Grand: phytosanitary certificate, certificate of origin, packing list, quality certificate per shipment]', ar: '[قيد التأكيد مع فورست غراند: شهادة صحة نباتية، شهادة منشأ، قائمة تعبئة، شهادة جودة لكل شحنة]', ru: '[Уточняется у Forest Grand: фитосанитарный сертификат, сертификат происхождения, упаковочный лист, сертификат качества на партию]' }, ph: true },
+  ],
+  honest: { en: 'We do not claim certificates we do not hold. Ask our sales team for the documents that apply to your order.', ar: 'لا ندّعي شهادات لا نحملها. اطلبوا من فريق المبيعات المستندات الخاصة بطلبكم.', ru: 'Мы не заявляем сертификаты, которых у нас нет. Запросите у менеджера документы для вашего заказа.' },
+};
+const withMoist = PRODUCTS.filter((p) => p.moisture);
+---
+<Base lang={lang} path="quality" title={C.title} description={C.desc}>
+  <section class="page-hero"><div class="wrap"><span class="eyebrow">{tr(UI.nav.quality, lang)}</span><h1>{t(C.title)}</h1><p class="lead">{t(C.sub)}</p></div></section>
+  <section class="section tight">
+    <div class="wrap">
+      <h2>{t(C.stdH)}</h2>
+      <div class="grid g4" style="margin-top:18px">{C.std.map((s) => <div class="card card-pad reveal"><Icon name="shield" /><h3 style="margin-top:10px">{t(s.h)}</h3><p class="muted small" style="margin:0">{t(s.p)}</p></div>)}</div>
+    </div>
+  </section>
+  <section class="section alt">
+    <div class="wrap split" style="align-items:start">
+      <div>
+        <h2>{t(C.moistH)}</h2>
+        <table class="table" style="margin-top:12px">
+          <thead><tr><th>{t(C.prod)}</th><th>{tr(UI.spec.moisture, lang)}</th><th>{tr(UI.spec.grade, lang)}</th></tr></thead>
+          <tbody>{withMoist.map((p) => <tr><td><a href={href(lang, 'products/' + p.slug)}>{tr(p.name, lang)}</a></td><td dir="ltr" style="text-align:start">{p.moisture}</td><td dir="ltr" style="text-align:start">{p.grade}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="media ratio-34"><img src="/img/deck/spruce-moisture.webp" alt="" loading="lazy" /></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <h2>{t(C.recH)}</h2>
+      <p class="muted">{t(C.recP)}</p>
+      <div class="grid g3" style="margin-top:14px">{C.rec.map((r) => <div class="trust"><img src={r.img} alt="" loading="lazy" /><span>{t(r.l)}</span></div>)}</div>
+    </div>
+  </section>
+  <section class="section alt">
+    <div class="wrap">
+      <h2>{t(C.docsH)}</h2>
+      <div class="grid g3" style="margin-top:18px">
+        {C.docs.map((d) => (
+          <div class="card card-pad">
+            <Icon name="doc" />
+            <h3 style="margin-top:10px">{t(d.h)}</h3>
+            {d.ph ? <p class="small"><span class="ph">{t(d.p)}</span></p> : <p class="muted small">{t(d.p)}</p>}
+            {d.link && <a class="btn btn-ghost btn-sm" href={href(lang, d.link)}>{tr(UI.cta.learnMore, lang)} <Icon name="arrow" class="icon-sm flip" /></a>}
+          </div>
+        ))}
+      </div>
+      <p class="notice" style="margin-top:22px">{t(C.honest)}</p>
+    </div>
+  </section>
+</Base>
