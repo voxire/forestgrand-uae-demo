@@ -462,18 +462,20 @@ html[lang='ar'] .ai-full { letter-spacing: 0; text-transform: none; font-size: 0
 .wood-progress { position: fixed; z-index: 90; top: 0; left: 0; right: 0; height: 3px; background: var(--wood) center / 600px auto; filter: saturate(1.2) brightness(.8); transform: scaleX(0); pointer-events: none; }
 .no-motion .wood-progress { display: none; }
 
-/* ===== The travelling plank ===== */
-.plank { position: absolute; top: 0; left: 0; z-index: 40; height: 16px; width: 200px; border-radius: 2px; pointer-events: none; opacity: 0; will-change: transform, width;
-  background: linear-gradient(180deg, rgba(255,240,220,.35), rgba(0,0,0,0) 40%, rgba(40,22,10,.35)), var(--wood) center / 520px auto;
-  box-shadow: 0 10px 22px -8px rgba(40,24,12,.55), inset 0 0 0 1px rgba(70,40,18,.35); transform-style: preserve-3d; }
-.plank i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, transparent 35%, rgba(255,245,230,.35) 50%, transparent 65%); background-size: 250% 100%; animation: grainShine 5s ease-in-out infinite; }
-@keyframes grainShine { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
-.plank::before, .plank::after { content: ''; position: absolute; top: 0; bottom: 0; width: 5px; background: radial-gradient(circle at 50% 50%, #c99a66 0 20%, #a8743f 21% 45%, #7a4e2d 46%); }
-.plank::before { left: 0; border-radius: 2px 0 0 2px; } .plank::after { right: 0; border-radius: 0 2px 2px 0; }
-.plank-stop { height: 16px; }
-.hero-stop { position: absolute; inset-inline-end: 9%; bottom: 18%; width: min(380px, 38vw); }
-.no-motion .plank, .no-motion .plank-stop:not(.hero-stop) { display: none; }
-@media (max-width: 760px) { .plank, .plank-stop { height: 11px; } .hero-stop { bottom: auto; top: 22%; inset-inline-end: auto; inset-inline-start: 7%; width: 42vw; } }
+/* ===== Oak-grain section rules ===== */
+.grain { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.grain span { flex: none; font-size: 0.7rem; letter-spacing: 0.16em; color: var(--faint); font-variant-numeric: tabular-nums; line-height: 1; }
+.grain i { position: relative; flex: 1; height: 3px; border-radius: 2px; overflow: hidden; transform-origin: left center;
+  background: linear-gradient(180deg, rgba(255,240,220,.3), rgba(40,22,10,.3)), var(--wood) center / 520px auto; }
+[dir='rtl'] .grain i { transform-origin: right center; }
+.grain i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 42%, rgba(255,246,232,.75) 50%, transparent 58%); background-size: 300% 100%; background-position: 150% 0; }
+[dir='rtl'] .grain i::after { background-position: -50% 0; }
+.grain.shine i::after { animation: grainSweep 1.4s ease-out forwards; }
+[dir='rtl'] .grain.shine i::after { animation-name: grainSweepRtl; }
+@keyframes grainSweep { to { background-position: -50% 0; } }
+@keyframes grainSweepRtl { to { background-position: 150% 0; } }
+.band .grain span { color: rgba(255,255,255,.75); }
+@media (max-width: 760px) { .grain { gap: 10px; margin-bottom: 20px; } .grain i { height: 2px; } }
 .cat-grid { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 900px) { .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } .cat-tile h3 { font-size: 0.92rem; } }
 
