@@ -1,0 +1,130 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, FACTS, SITE_IMG, type Lang } from '../../data/site';
+import { SPECIES } from '../../data/products';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+
+const C = {
+  title: { en: 'From our forest to your site', ar: 'من غاباتنا إلى موقع مشروعكم', ru: 'Из нашего леса на ваш объект' },
+  desc: { en: 'How Forest Grand harvests, saws, dries, grades and ships timber from 500,000 ha of its own forests in the Russian Far East to Jebel Ali, Khalifa Port and the GCC.', ar: 'كيف تحصد فورست غراند أخشابها وتنشرها وتجففها وتفرزها وتشحنها من 500,000 هكتار من غاباتها في الشرق الأقصى الروسي إلى جبل علي وميناء خليفة والخليج.', ru: 'Как Forest Grand заготавливает, пилит, сушит, сортирует и отгружает древесину с 500 000 га собственных лесов на Дальнем Востоке в Джебель-Али, порт Халифа и страны Залива.' },
+  sub: { en: 'One company, one chain of custody. Every board you receive was harvested, sawn, dried and graded by our own people.', ar: 'شركة واحدة وسلسلة حيازة واحدة. كل لوح يصلكم حصده ونشره وجففه وفرزه فريقنا.', ru: 'Одна компания, одна цепочка. Каждую доску заготовили, распилили, высушили и рассортировали наши сотрудники.' },
+  videoH: { en: 'See the mill', ar: 'شاهد المصنع', ru: 'Посмотрите на производство' },
+  speciesH: { en: 'Species from our forests', ar: 'أنواع الأخشاب من غاباتنا', ru: 'Породы из наших лесов' },
+  speciesP: { en: 'Hardwoods and softwoods from Primorsky Krai, one of the richest forest regions of the Russian Far East.', ar: 'أخشاب صلبة وليّنة من إقليم بريمورسكي، أحد أغنى مناطق الغابات في الشرق الأقصى الروسي.', ru: 'Лиственные и хвойные породы Приморского края, одного из самых лесных регионов Дальнего Востока.' },
+  equipH: { en: 'Equipment and facility', ar: 'المعدات والمنشأة', ru: 'Оборудование и площадка' },
+  susEy: { en: 'Sustainability', ar: 'الاستدامة', ru: 'Устойчивое развитие' },
+  susH: { en: 'We replant what we harvest.', ar: 'نعيد زراعة ما نحصده.', ru: 'Мы восстанавливаем то, что заготавливаем.' },
+  susP: { en: 'Long leases make us responsible for the forest for decades. We carry out natural and artificial reforestation every year and planted more than 150,000 trees in 2024. At the mill, our focus is deep processing and near-zero waste: offcuts become chips and pellets.', ar: 'عقود الإيجار الطويلة تجعلنا مسؤولين عن الغابة لعقود. ننفذ إعادة التشجير الطبيعية والاصطناعية كل عام، وزرعنا أكثر من 150,000 شجرة في 2024. وفي المصنع نركّز على التصنيع العميق وتقليل الهدر إلى الحد الأدنى: تتحول البقايا إلى رقائق وكريات.', ru: 'Долгосрочная аренда делает нас ответственными за лес на десятилетия. Ежегодно ведём естественное и искусственное лесовосстановление, в 2024 году высадили более 150 000 деревьев. На заводе фокус на глубокой переработке и почти безотходном производстве: отходы идут на щепу и пеллеты.' },
+};
+const steps = [
+  { img: '/img/deck/forest.webp', icon: 'tree', h: { en: 'Forest', ar: 'الغابة', ru: 'Лес' }, p: { en: `9 forest plots on ${FACTS.leaseYears}-year leases, over 500,000 ha in Primorsky Krai.`, ar: `9 قطع غابات بعقود إيجار ${FACTS.leaseYears} عاماً، بمساحة تتجاوز 500,000 هكتار في إقليم بريمورسكي.`, ru: `9 лесных участков в аренде на ${FACTS.leaseYears} лет, более 500 000 га в Приморском крае.` } },
+  { img: '/img/deck/forwarder.webp', icon: 'truck', h: { en: 'Harvest', ar: 'الحصاد', ru: 'Заготовка' }, p: { en: 'Over 300,000 m³ harvested a year with our own machines and 50+ timber trucks.', ar: 'أكثر من 300,000 م³ سنوياً بآلياتنا وأكثر من 50 شاحنة أخشاب.', ru: 'Более 300 000 м³ в год собственной техникой и 50+ лесовозами.' } },
+  { img: SITE_IMG.sorting, icon: 'saw', h: { en: 'Sort and saw', ar: 'الفرز والنشر', ru: 'Сортировка и распил' }, p: { en: 'Round-log sorting, then the Krafter line (up to 150 m³ per shift) and the ARTIGLIO complex (150 m³ of logs per shift), with cutting accuracy up to ±0.5 mm.', ar: 'فرز الجذوع ثم خط Krafter (حتى 150 م³ في الوردية) ومجمع ARTIGLIO (150 م³ من الجذوع في الوردية) بدقة نشر تصل إلى ±0.5 مم.', ru: 'Сортировка кругляка, линия Krafter (до 150 м³ в смену) и комплекс ARTIGLIO (150 м³ бревна в смену), точность распила до ±0,5 мм.' } },
+  { img: SITE_IMG.kilns, icon: 'kiln', h: { en: 'Dry', ar: 'التجفيف', ru: 'Сушка' }, p: { en: '40 automatic drying kilns of 80 to 125 m³ each, drying every board to its stated moisture (8–16% by species).', ar: '40 فرن تجفيف آلي بسعة 80 إلى 125 م³ لكل منها، تجفف كل لوح إلى الرطوبة المحددة (8–16% حسب النوع).', ru: '40 автоматических камер по 80–125 м³ доводят каждую доску до заявленной влажности (8–16% по породам).' } },
+  { img: '/img/deck/spruce-moisture.webp', icon: 'shield', h: { en: 'Grade and check', ar: 'الفرز والفحص', ru: 'Сортировка и контроль' }, p: { en: 'Softwood lumber to GOST 8486-86, grades I to III. Moisture is measured before packing.', ar: 'أخشاب ليّنة وفق GOST 8486-86 بالدرجات I إلى III، وتُقاس الرطوبة قبل التغليف.', ru: 'Хвойные пиломатериалы по ГОСТ 8486-86, сорта I–III. Влажность измеряется перед упаковкой.' } },
+  { img: '/img/deck/rail-wagons.webp', icon: 'train', h: { en: 'Rail and port', ar: 'السكك والميناء', ru: 'Ж/д и порт' }, p: { en: '3 rail sidings and 30 covered wagons connect the mill to the ports. Customs is handled by our own team.', ar: '3 خطوط سكك فرعية و30 عربة مغطاة تربط المصنع بالموانئ، ويتولى فريقنا التخليص الجمركي.', ru: '3 ж/д тупика и 30 крытых вагонов связывают завод с портами. Таможню оформляем сами.' } },
+  { img: '/img/deck/port-illustrative.webp', icon: 'ship', h: { en: 'Sea to the Gulf', ar: 'بحراً إلى الخليج', ru: 'Морем в Залив' }, p: { en: 'Containers to Jebel Ali, Khalifa Port and other GCC ports on FCA, CFR or CIF terms.', ar: 'حاويات إلى جبل علي وميناء خليفة وموانئ الخليج الأخرى بشروط FCA أو CFR أو CIF.', ru: 'Контейнеры в Джебель-Али, порт Халифа и другие порты Залива на условиях FCA, CFR или CIF.' }, cap: true },
+];
+const equip = [
+  { img: SITE_IMG.yard, l: { en: '19 ha processing complex', ar: 'مجمع تصنيع بمساحة 19 هكتاراً', ru: 'Комплекс 19 га' } },
+  { img: SITE_IMG.krafter, l: { en: 'Krafter saw line, up to 150 m³ per shift', ar: 'خط نشر Krafter حتى 150 م³ في الوردية', ru: 'Линия Krafter до 150 м³ в смену' } },
+  { img: SITE_IMG.artiglio, l: { en: 'ARTIGLIO saw complex, 150 m³ of logs per shift', ar: 'مجمع نشر ARTIGLIO بطاقة 150 م³ من الجذوع في الوردية', ru: 'Комплекс ARTIGLIO, 150 м³ бревна в смену' } },
+  { img: SITE_IMG.veneerLine, l: { en: '4 veneer production lines', ar: '4 خطوط لإنتاج القشرة', ru: '4 линии шпона' } },
+  { img: SITE_IMG.kilns, l: { en: '40 drying kilns', ar: '40 فرن تجفيف', ru: '40 сушильных камер' } },
+  { img: '/img/deck/mill-floor.webp', l: { en: 'Grading and packing', ar: 'الفرز والتغليف', ru: 'Сортировка и упаковка' } },
+];
+const sp: (keyof typeof SPECIES)[] = ['oak', 'ash', 'elm', 'linden', 'birch', 'maple', 'spruce', 'larch'];
+---
+<Base lang={lang} path="origin" title={C.title} description={C.desc}>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">{tr(UI.nav.origin, lang)}</span>
+      <h1>{t(C.title)}</h1>
+      <p class="lead">{t(C.sub)}</p>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats six">
+        <div class="stat"><b dir="ltr">500,000+</b><span>{lang === 'ar' ? 'هكتار' : lang === 'ru' ? 'га леса' : 'hectares'}</span></div>
+        <div class="stat"><b dir="ltr">300,000</b><span>{lang === 'ar' ? 'م³ حصاد سنوي' : lang === 'ru' ? 'м³ в год' : 'm³ a year'}</span></div>
+        <div class="stat"><b dir="ltr">120,000+</b><span>{lang === 'ar' ? 'م³ إنتاج' : lang === 'ru' ? 'м³ продукции' : 'm³ output'}</span></div>
+        <div class="stat"><b dir="ltr">19 ha</b><span>{lang === 'ar' ? 'موقع التصنيع' : lang === 'ru' ? 'площадка' : 'mill site'}</span></div>
+        <div class="stat"><b dir="ltr">40</b><span>{lang === 'ar' ? 'فرن تجفيف' : lang === 'ru' ? 'камер сушки' : 'drying kilns'}</span></div>
+        <div class="stat"><b dir="ltr">400+</b><span>{lang === 'ar' ? 'موظف' : lang === 'ru' ? 'сотрудников' : 'people'}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap steps">
+      {steps.map((s, i) => (
+        <div class="step reveal">
+          <div class="media ratio-169"><img src={s.img} alt="" loading="lazy" />{s.cap && <span class="cap">{tr(UI.illustrative, lang)}</span>}</div>
+          <div>
+            <span class="n">0{i + 1}</span>
+            <div class="row" style="gap:10px;margin:6px 0 8px"><Icon name={s.icon} /><h2 style="font-size:1.6rem;margin:0">{t(s.h)}</h2></div>
+            <p class="muted" style="margin:0">{t(s.p)}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>{t(C.videoH)}</h2>
+      <div class="media ratio-169" style="margin-top:18px">
+        <iframe src={SITE_IMG.video} title="Forest Grand" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+      </div>
+      <p class="faint small" style="margin-top:8px">{lang === 'ar' ? 'الفيديو من موقع forest-grand.ru' : lang === 'ru' ? 'Видео с сайта forest-grand.ru' : 'Video from forest-grand.ru'}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t(C.equipH)}</h2>
+      <div class="grid g3" style="margin-top:18px">
+        {equip.map((e) => <figure class="reveal" style="margin:0"><div class="media ratio-43"><img src={e.img} alt={t(e.l)} loading="lazy" /></div><figcaption class="muted small" style="margin-top:8px">{t(e.l)}</figcaption></figure>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>{t(C.speciesH)}</h2>
+      <p class="lead">{t(C.speciesP)}</p>
+      <div class="grid g4" style="margin-top:18px">
+        {sp.map((s) => <div class="card card-pad"><h3 style="margin-bottom:2px">{tr(SPECIES[s].name, lang)}</h3><div class="faint small" dir="ltr" style="text-align:start"><i>{SPECIES[s].latin}</i></div><p class="muted small" style="margin:8px 0 0">{tr(SPECIES[s].note, lang)}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sustainability">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">{t(C.susEy)}</span>
+        <h2>{t(C.susH)}</h2>
+        <p class="lead">{t(C.susP)}</p>
+        <div class="stats" style="grid-template-columns:repeat(2,1fr);margin-top:20px">
+          <div class="stat"><b dir="ltr">150,000+</b><span>{lang === 'ar' ? 'شجرة زُرعت في 2024' : lang === 'ru' ? 'деревьев высажено в 2024' : 'trees planted in 2024'}</span></div>
+          <div class="stat"><b dir="ltr">49</b><span>{lang === 'ar' ? 'عاماً مدة الإيجار' : lang === 'ru' ? 'лет аренды' : 'year leases'}</span></div>
+        </div>
+      </div>
+      <div class="media ratio-43"><img src="/img/cat/spruce-branch.webp" alt="" loading="lazy" style="object-position:center" /></div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap row" style="justify-content:space-between">
+      <h2 style="margin:0">{lang === 'ar' ? 'جاهزون لمشروعكم القادم.' : lang === 'ru' ? 'Готовы к вашему следующему проекту.' : 'Ready for your next project.'}</h2>
+      <div class="row"><a class="btn btn-primary" href={href(lang, 'products')}>{tr(UI.cta.catalogue, lang)}</a><a class="btn btn-wa" data-wa href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.whatsapp, lang)}</a></div>
+    </div>
+  </section>
+</Base>
