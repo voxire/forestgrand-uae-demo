@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, type Lang } from '../../data/site';
+import { ADV } from '../../data/advisor';
+import { tr } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'Timber Advisor: choose the right wood for the Gulf', ar: 'مستشار الأخشاب: اختر الخشب المناسب للخليج', ru: 'Помощник: подбор древесины для климата Залива' },
+  desc: { en: 'Ask the Forest Grand Timber Advisor in English, Arabic or Russian. Get product recommendations for decking, flooring, cladding and joinery in Gulf conditions, then send a quote on WhatsApp.', ar: 'اسأل مستشار الأخشاب من فورست غراند بالعربية أو الإنجليزية أو الروسية واحصل على توصيات للأرضيات والتكسيات والنجارة في ظروف الخليج، ثم أرسل طلب عرض السعر عبر واتساب.', ru: 'Задайте вопрос помощнику Forest Grand на русском, английском или арабском и получите подбор продукции для климата Залива, затем отправьте запрос в WhatsApp.' },
+  h1: { en: 'Timber Advisor', ar: 'مستشار الأخشاب', ru: 'Помощник по древесине' },
+  sub: { en: 'Four quick questions. The right products from our catalogue, the reasons why, and a quote ready for the sales team.', ar: 'أربعة أسئلة سريعة، ثم المنتجات المناسبة من كتالوجنا مع الأسباب وطلب عرض سعر جاهز لفريق المبيعات.', ru: 'Четыре коротких вопроса: подходящие позиции из каталога, объяснение выбора и готовый запрос для отдела продаж.' },
+};
+---
+<Base lang={lang} path="advisor" title={C.title} description={C.desc}>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1 data-split>{t(C.h1)}</h1>
+      <p class="lead">{t(C.sub)}</p>
+    </div>
+  </section>
+  <section class="section tight">
+    <div class="wrap"><div style="max-width:860px">
+      <div class="chat" data-advisor-page>
+        <div class="chat-head">
+          <span class="avatar"><Icon name="spark" class="icon-sm" /></span>
+          <div style="flex:1"><b>{t(ADV.name)}</b><div class="small muted"><span class="dot-new"></span>{t(ADV.status)}</div></div>
+          <button class="btn btn-ghost btn-sm" type="button" data-restart>{t(ADV.restart)}</button>
+        </div>
+        <div class="chat-log" data-log aria-live="polite"></div>
+        <div class="chat-chips" data-chips></div>
+        <form class="chat-input" data-form>
+          <input type="text" data-input placeholder={t(ADV.placeholder)} aria-label={t(ADV.placeholder)} autocomplete="off" />
+          <button class="btn btn-primary btn-sm" type="submit" aria-label={t(ADV.send)}><Icon name="send" class="icon-sm flip" /></button>
+        </form>
+      </div>
+      <p class="faint small" style="margin-top:12px">{t(ADV.demoNote)}</p>
+    </div></div>
+  </section>
+</Base>
