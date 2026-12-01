@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, STOCK, ILLUSTRATIVE, type Lang } from '../../data/site';
+import { bySlug } from '../../data/products';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'Applications: timber for Gulf projects', ar: 'الاستخدامات: أخشاب لمشاريع الخليج', ru: 'Применение: древесина для проектов в Заливе' },
+  desc: { en: 'Which Forest Grand timber to use for villa decks, pool surrounds, facades, majlis and hotel interiors, joinery, construction, spas and factories in the UAE and GCC.', ar: 'أي أخشاب فورست غراند تستخدم لتراسات الفلل ومحيط المسابح والواجهات والمجالس والفنادق والنجارة والبناء والسبا والمصانع في الإمارات والخليج.', ru: 'Какая древесина Forest Grand подходит для террас вилл, бассейнов, фасадов, маджлисов и отелей, столярки, стройки, спа и производств в ОАЭ и Заливе.' },
+  sub: { en: 'Matched to Gulf conditions: strong sun, humid coasts and air-conditioned interiors.', ar: 'مطابقة لظروف الخليج: شمس قوية وسواحل رطبة ومساحات داخلية مكيّفة.', ru: 'С учётом условий Залива: сильное солнце, влажное побережье, кондиционируемые интерьеры.' },
+  use: { en: 'Recommended', ar: 'الموصى به', ru: 'Рекомендуем' },
+  projH: { en: 'Projects in the UAE', ar: 'مشاريع في الإمارات', ru: 'Проекты в ОАЭ' },
+  projP: { en: 'This gallery will show real Forest Grand projects in the Gulf. [Add the first UAE project photos when available]', ar: 'سيعرض هذا المعرض مشاريع فورست غراند الفعلية في الخليج. [تُضاف صور أول مشاريع الإمارات عند توفرها]', ru: 'Здесь будут реальные проекты Forest Grand в странах Залива. [Добавить фото первых проектов в ОАЭ]' },
+  real: { en: 'From our yard today', ar: 'من ساحتنا اليوم', ru: 'С нашего склада' },
+};
+const apps = [
+  { s: 'pool', img: STOCK.poolVilla, stock: true, h: { en: 'Villa decks and pool surrounds', ar: 'تراسات الفلل ومحيط المسابح', ru: 'Террасы вилл и бассейны' }, p: { en: 'Full sun, salt air and splash. Choose dense larch or thermally modified timber, a ventilated frame and UV oil.', ar: 'شمس مباشرة وهواء مالح ورذاذ. اختاروا اللاركس الكثيف أو الخشب المعالج حرارياً مع هيكل مهوّى وزيت واقٍ من الأشعة.', ru: 'Солнце, солёный воздух, брызги. Плотная лиственница или термодревесина, проветриваемая подсистема и УФ-масло.' }, rec: ['decking-board-larch', 'decking-plank', 'thermowood'] },
+  { s: 'facade', img: STOCK.facade, stock: true, h: { en: 'Facades, pergolas and screens', ar: 'الواجهات والبرجولات والسواتر', ru: 'Фасады, перголы, экраны' }, p: { en: 'Planken and rhombus profiles give modern villa facades warmth; larch for exposed walls, spruce where shaded or painted.', ar: 'بروفايلات البلانكن والمعيّني تمنح واجهات الفلل الحديثة دفئاً؛ اللاركس للجدران المكشوفة والتنوب للمظللة أو المطلية.', ru: 'Планкен и «ромб» добавляют тепла современным фасадам; лиственница для открытых стен, ель в тени или под покраску.' }, rec: ['planken', 'rhombus-profile', 'log-siding'] },
+  { s: 'majlis', img: STOCK.lobby, stock: true, h: { en: 'Majlis, hotel and residential interiors', ar: 'المجالس والفنادق والمساكن', ru: 'Маджлисы, отели, резиденции' }, p: { en: 'Kiln-dried oak and ash for doors, stairs and joinery; larch flooring for high traffic; parquet for the premium look.', ar: 'بلوط ومُرّان مجففان للأبواب والسلالم والنجارة؛ أرضيات اللاركس للحركة الكثيفة؛ والباركيه للمظهر الفاخر.', ru: 'Дуб и ясень камерной сушки для дверей, лестниц и столярки; лиственница для проходных зон; паркет для премиума.' }, rec: ['oak-planed-board', 'larch-flooring-board', 'parquet-flooring'] },
+  { s: 'joinery', img: STOCK.joinery, stock: true, h: { en: 'Joinery and furniture workshops', ar: 'ورش النجارة والأثاث', ru: 'Столярные и мебельные цеха' }, p: { en: 'Seven species of boards dried to 8–16%, in thicknesses from 20 to 50 mm, made to your cutting list.', ar: 'سبعة أنواع من الألواح مجففة إلى 8–16% بسماكات من 20 إلى 50 مم حسب قائمة القص لديكم.', ru: 'Семь пород, сушка 8–16%, толщина 20–50 мм, под ваш раскрой.' }, rec: ['oak-planed-board', 'ash-planed-board', 'elm-edged-board'] },
+  { s: 'build', img: '/img/deck/spruce-3.webp', stock: false, h: { en: 'Construction and formwork', ar: 'البناء وقوالب الصب', ru: 'Стройка и опалубка' }, p: { en: 'Spruce and larch boards to GOST 8486-86, beams to your sections, steady container supply.', ar: 'ألواح تنوب ولاركس وفق GOST 8486-86 وعوارض حسب مقاطعكم وتوريد منتظم بالحاويات.', ru: 'Доска из ели и лиственницы по ГОСТ 8486-86, брус под ваши сечения, стабильные поставки.' }, rec: ['spruce-edged-board', 'larch-edged-board', 'beams'] },
+  { s: 'spa', img: STOCK.sauna, stock: true, h: { en: 'Spas, saunas and wellness', ar: 'السبا والساونا ومراكز العافية', ru: 'Спа, сауны, велнес' }, p: { en: 'Moisture-resistant larch paneling and bench wood in larch or linden, comfortable to touch in the heat.', ar: 'ألواح جدران لاركس مقاومة للرطوبة وخشب مقاعد من اللاركس أو الزيزفون مريح الملمس في الحرارة.', ru: 'Влагостойкая вагонка из лиственницы и полок из лиственницы или липы, приятные на ощупь в жаре.' }, rec: ['larch-wall-paneling', 'bench-wood', 'spruce-wall-paneling'] },
+];
+---
+<Base lang={lang} path="applications" title={C.title} description={C.desc}>
+  <section class="page-hero"><div class="wrap"><span class="eyebrow">{tr(UI.nav.applications, lang)}</span><h1>{t(C.title)}</h1><p class="lead">{t(C.sub)}</p></div></section>
+  <section class="section tight">
+    <div class="wrap" style="display:grid;gap:clamp(40px,6vw,80px)">
+      {apps.map((a, i) => (
+        <div class={`split reveal ${i % 2 ? 'rev' : ''}`}>
+          <div class="media ratio-43"><img data-parallax="0.06" src={a.img} alt="" loading="lazy" />{a.stock && <span class="cap">{tr(ILLUSTRATIVE, lang)}</span>}</div>
+          <div>
+            <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">{t(a.h)}</h2>
+            <p class="lead">{t(a.p)}</p>
+            <span class="label" style="margin-top:18px">{t(C.use)}</span>
+            <div class="stack">
+              {a.rec.map((s) => { const p = bySlug(s); return (
+                <a class="rec" href={href(lang, 'products/' + s)} style="align-items:center">
+                  <img src={p.img} alt="" loading="lazy" />
+                  <div><b>{tr(p.name, lang)}</b><div class="why" style="margin:2px 0 0">{tr(p.short, lang)}</div></div>
+                </a>
+              ); })}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="section alt">
+    <div class="wrap">
+      <h2>{t(C.projH)}</h2>
+      <p class="small"><span class="ph">{t(C.projP)}</span></p>
+      <h3 style="margin-top:24px">{t(C.real)}</h3>
+      <div class="grid g4" style="margin-top:12px">
+        {['/img/deck/oak-2.webp', '/img/deck/ash-3.webp', '/img/deck/elm-2.webp', '/img/deck/profiled-2.webp'].map((s) => <div class="media ratio-34"><img src={s} alt="" loading="lazy" /></div>)}
+      </div>
+      <div class="row" style="margin-top:24px"><a class="btn btn-primary" href={href(lang, 'advisor')}><Icon name="spark" class="icon-sm" /> {tr(UI.cta.advisor, lang)}</a><a class="btn btn-ghost" href={href(lang, 'products')}>{tr(UI.cta.catalogue, lang)}</a></div>
+    </div>
+  </section>
+</Base>
