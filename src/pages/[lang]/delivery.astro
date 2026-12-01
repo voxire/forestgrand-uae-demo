@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, PORTS, FACTS, type Lang } from '../../data/site';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'Timber delivery to the UAE and GCC', ar: 'توصيل الأخشاب إلى الإمارات ودول الخليج', ru: 'Доставка древесины в ОАЭ и страны Залива' },
+  desc: { en: 'Container delivery of timber to Jebel Ali, Khalifa Port, Dammam, Jeddah, Hamad, Sohar, Shuwaikh and Bahrain on FCA, CFR or CIF terms. Wholesale from 40 m³, customs handled in-house.', ar: 'توصيل الأخشاب بالحاويات إلى جبل علي وميناء خليفة والدمام وجدة وحمد وصحار والشويخ والبحرين بشروط FCA أو CFR أو CIF. الجملة من 40 م³ والتخليص الجمركي داخلياً.', ru: 'Контейнерная доставка в Джебель-Али, порт Халифа, Даммам, Джидду, Хамад, Сохар, Шувайх и Бахрейн на условиях FCA, CFR, CIF. Опт от 40 м³, таможня своими силами.' },
+  sub: { en: 'From our rail sidings in Primorsky Krai to your port in the Gulf, with one team responsible for the whole route.', ar: 'من خطوط السكك الحديدية لدينا في إقليم بريمورسكي إلى مينائكم في الخليج، مع فريق واحد مسؤول عن المسار بأكمله.', ru: 'От наших ж/д тупиков в Приморье до вашего порта в Заливе: одна команда отвечает за весь маршрут.' },
+  routeH: { en: 'The route', ar: 'المسار', ru: 'Маршрут' },
+  r1: { en: 'Mill, Spassk-Dalny', ar: 'المصنع، سباسك-دالني', ru: 'Завод, Спасск-Дальний' },
+  r2: { en: 'Rail to Far East port', ar: 'بالقطار إلى ميناء الشرق الأقصى', ru: 'Ж/д до порта ДВ' },
+  r3: { en: 'Sea, with transshipment', ar: 'بحراً مع إعادة الشحن', ru: 'Море с перевалкой' },
+  r4: { en: 'Jebel Ali / Khalifa Port', ar: 'جبل علي / ميناء خليفة', ru: 'Джебель-Али / Халифа' },
+  portsH: { en: 'Ports we deliver to', ar: 'الموانئ التي نوصل إليها', ru: 'Порты доставки' },
+  incH: { en: 'Delivery terms', ar: 'شروط التسليم', ru: 'Условия поставки' },
+  inc: [
+    { k: 'FCA', p: { en: 'Free Carrier: we clear the goods for export and hand them to your carrier at the agreed point.', ar: 'التسليم للناقل: نخلّص البضاعة للتصدير ونسلّمها لناقلكم في النقطة المتفق عليها.', ru: 'Франко-перевозчик: мы оформляем экспорт и передаём груз вашему перевозчику в согласованном пункте.' } },
+    { k: 'CFR', p: { en: 'Cost and Freight: we pay the sea freight to your Gulf port; you arrange insurance.', ar: 'التكلفة والشحن: ندفع الشحن البحري حتى ميناء الخليج، وتتولون التأمين.', ru: 'Стоимость и фрахт: мы оплачиваем фрахт до порта в Заливе, страховка на вас.' } },
+    { k: 'CIF', p: { en: 'Cost, Insurance and Freight: freight and insurance to your Gulf port are included.', ar: 'التكلفة والتأمين والشحن: يشمل الشحن والتأمين حتى ميناء الخليج.', ru: 'Стоимость, страхование и фрахт до порта в Заливе включены.' } },
+  ],
+  factsH: { en: 'Good to know', ar: 'معلومات مفيدة', ru: 'Полезно знать' },
+  facts: [
+    { icon: 'kiln', h: { en: `Wholesale from ${FACTS.minWholesale} m³`, ar: `الجملة من ${FACTS.minWholesale} م³`, ru: `Опт от ${FACTS.minWholesale} м³` }, p: { en: 'Most items list a per-container quantity in our catalogue.', ar: 'معظم المنتجات لها كمية محددة لكل حاوية في كتالوجنا.', ru: 'Для большинства позиций в каталоге указан объём на контейнер.' } },
+    { icon: 'clock', h: { en: 'Offer within 24 hours', ar: 'عرض خلال 24 ساعة', ru: 'КП за 24 часа' }, p: { en: 'With sizes, availability and the delivery date.', ar: 'مع المقاسات والتوفر وموعد التسليم.', ru: 'С размерами, наличием и сроком поставки.' } },
+    { icon: 'doc', h: { en: 'Customs in-house', ar: 'تخليص جمركي داخلي', ru: 'Своя таможня' }, p: { en: 'Our own logistics and customs department prepares export papers.', ar: 'قسمنا للخدمات اللوجستية والجمارك يُعدّ مستندات التصدير.', ru: 'Собственный отдел логистики и таможни готовит документы.' } },
+    { icon: 'globe', h: { en: 'Already exporting to 8 countries', ar: 'نصدّر بالفعل إلى 8 دول', ru: 'Уже экспортируем в 8 стран' }, p: { en: 'Including China, South Korea, Japan, Iran and Kazakhstan.', ar: 'منها الصين وكوريا الجنوبية واليابان وإيران وكازاخستان.', ru: 'В том числе Китай, Южная Корея, Япония, Иран, Казахстан.' } },
+  ],
+  faqH: { en: 'Logistics and payment FAQ', ar: 'أسئلة شائعة عن الشحن والدفع', ru: 'Вопросы о логистике и оплате' },
+  faq: [
+    { q: { en: 'What is the lead time to Jebel Ali?', ar: 'ما مدة التسليم إلى جبل علي؟', ru: 'Какой срок поставки в Джебель-Али?' }, a: { en: 'It is confirmed with every offer: production time plus sea transit from the Russian Far East, which usually involves transshipment. [Typical door-to-port lead time to confirm with Forest Grand]', ar: 'تُحدَّد مع كل عرض: وقت الإنتاج زائد الشحن البحري من الشرق الأقصى الروسي، والذي يتضمن عادةً إعادة شحن. [المدة المعتادة حتى الميناء قيد التأكيد مع فورست غراند]', ru: 'Указывается в каждом КП: производство плюс морская перевозка с Дальнего Востока, обычно с перевалкой. [Типичный срок до порта уточняется у Forest Grand]' } },
+    { q: { en: 'Which documents come with a shipment?', ar: 'ما المستندات المرفقة بالشحنة؟', ru: 'Какие документы идут с партией?' }, a: { en: '[To confirm: commercial invoice, packing list, bill of lading, certificate of origin, phytosanitary certificate and quality certificate]', ar: '[قيد التأكيد: فاتورة تجارية، قائمة تعبئة، بوليصة شحن، شهادة منشأ، شهادة صحة نباتية، شهادة جودة]', ru: '[Уточняется: инвойс, упаковочный лист, коносамент, сертификат происхождения, фитосанитарный сертификат, сертификат качества]' } },
+    { q: { en: 'What payment terms do you offer?', ar: 'ما شروط الدفع المتاحة؟', ru: 'Какие условия оплаты?' }, a: { en: '[Payment terms to confirm with Forest Grand, for example advance payment or letter of credit]', ar: '[شروط الدفع قيد التأكيد مع فورست غراند، مثل الدفع المسبق أو خطاب الاعتماد]', ru: '[Условия оплаты уточняются у Forest Grand, например предоплата или аккредитив]' } },
+    { q: { en: 'Can I mix products in one container?', ar: 'هل يمكن خلط منتجات في حاوية واحدة؟', ru: 'Можно ли собрать разные позиции в один контейнер?' }, a: { en: '[To confirm with Forest Grand]. Tell us your list and we will propose the best loading.', ar: '[قيد التأكيد مع فورست غراند]. أرسلوا قائمتكم وسنقترح أفضل تحميل.', ru: '[Уточняется у Forest Grand]. Пришлите список, мы предложим оптимальную загрузку.' } },
+    { q: { en: 'Can I see samples or inspect before shipping?', ar: 'هل يمكن رؤية عينات أو الفحص قبل الشحن؟', ru: 'Можно ли получить образцы или проверить до отгрузки?' }, a: { en: '[Samples and pre-shipment inspection to confirm]. Our team sends photos and moisture readings of your packs on request.', ar: '[العينات والفحص قبل الشحن قيد التأكيد]. يرسل فريقنا صوراً وقراءات الرطوبة لحزمكم عند الطلب.', ru: '[Образцы и предотгрузочная инспекция уточняются]. По запросу пришлём фото и замеры влажности ваших пакетов.' } },
+    { q: { en: 'Do you deliver inside the UAE?', ar: 'هل توصلون داخل الإمارات؟', ru: 'Доставляете ли по ОАЭ?' }, a: { en: '[Inland delivery from the port to your site to confirm with the UAE team]', ar: '[التوصيل الداخلي من الميناء إلى موقعكم قيد التأكيد مع فريق الإمارات]', ru: '[Доставка из порта на объект уточняется у команды в ОАЭ]' } },
+  ],
+};
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: C.faq.map((f) => ({ '@type': 'Question', name: t(f.q), acceptedAnswer: { '@type': 'Answer', text: t(f.a) } })) };
+const phText = (s: string) => s.split(/(\[[^\]]+\])/).map((x) => (x.startsWith('[') ? { ph: true, x: x.slice(1, -1) } : { ph: false, x }));
+---
+<Base lang={lang} path="delivery" title={C.title} description={C.desc} jsonld={[ld]}>
+  <section class="page-hero"><div class="wrap"><span class="eyebrow">{tr(UI.nav.delivery, lang)}</span><h1>{t(C.title)}</h1><p class="lead">{t(C.sub)}</p></div></section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <h2>{t(C.routeH)}</h2>
+      <div class="route" style="margin-top:16px">
+        <svg viewBox="0 0 800 220" role="img" aria-label={t(C.routeH)}>
+          <defs><linearGradient id="rt" x1="0" x2="1"><stop offset="0" stop-color="#1f7b5a" /><stop offset="1" stop-color="#c49a5a" /></linearGradient></defs>
+          <path d="M70 110 C 230 20, 330 30, 400 110 S 600 200, 730 110" fill="none" stroke="url(#rt)" stroke-width="3" stroke-dasharray="8 8" />
+          {[[70, 110], [260, 50], [500, 165], [730, 110]].map(([x, y]) => <g><circle cx={x} cy={y} r="14" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" /><circle cx={x} cy={y} r="5" fill="var(--accent)" /></g>)}
+        </svg>
+        <div class="grid g4" style="margin-top:10px">
+          {[C.r1, C.r2, C.r3, C.r4].map((r, i) => <div><span class="faint small">0{i + 1}</span><div><b>{t(r)}</b></div></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>{t(C.portsH)}</h2>
+      <div class="grid g4" style="margin-top:16px">
+        {PORTS.map((p, i) => <div class="card card-pad" style={i < 2 ? 'border-color:var(--accent)' : ''}><Icon name="ship" /><h3 style="margin:10px 0 2px;font-size:1.1rem">{tr(p.name, lang)}</h3><span class="muted small">{tr(p.country, lang)}</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t(C.incH)}</h2>
+      <div class="grid g3" style="margin-top:16px">{C.inc.map((i) => <div class="pillar"><span class="num" dir="ltr">{i.k}</span><p class="muted" style="margin:0">{t(i.p)}</p></div>)}</div>
+      <h2 style="margin-top:48px">{t(C.factsH)}</h2>
+      <div class="grid g4" style="margin-top:16px">{C.facts.map((f) => <div class="card card-pad"><Icon name={f.icon} /><h3 style="margin:10px 0 4px;font-size:1.1rem">{t(f.h)}</h3><p class="muted small" style="margin:0">{t(f.p)}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap"><div style="max-width:900px">
+      <h2>{t(C.faqH)}</h2>
+      <div class="accordion">
+        {C.faq.map((f) => <details><summary>{t(f.q)}</summary><p>{phText(t(f.a)).map((s) => s.ph ? <span class="ph">{s.x}</span> : s.x)}</p></details>)}
+      </div>
+      <div class="row" style="margin-top:24px"><a class="btn btn-primary" href={href(lang, 'quote')}>{tr(UI.nav.quote, lang)}</a><a class="btn btn-wa" data-wa href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.whatsapp, lang)}</a></div>
+    </div></div>
+  </section>
+</Base>
