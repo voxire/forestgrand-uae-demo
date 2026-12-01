@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, FACTS, SITE_IMG, EXPORT_COUNTRIES, UAE, HQ, type Lang } from '../../data/site';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'About Forest Grand', ar: 'عن فورست غراند', ru: 'О Forest Grand' },
+  desc: { en: 'Forest Grand is a full-cycle timber company founded in 2018 in Spassk-Dalny, Primorsky Krai, now serving the UAE and GCC as Forest Grand Middle East.', ar: 'فورست غراند شركة أخشاب متكاملة تأسست عام 2018 في سباسك-دالني بإقليم بريمورسكي، وتخدم الآن الإمارات والخليج باسم فورست غراند الشرق الأوسط.', ru: 'Лесопромышленная компания полного цикла Forest Grand основана в 2018 году в Спасске-Дальнем и теперь работает в ОАЭ и странах Залива как Forest Grand Middle East.' },
+  sub: { en: 'A full-cycle timber company from the Russian Far East, founded in 2018, now building its presence in the Gulf.', ar: 'شركة أخشاب متكاملة من الشرق الأقصى الروسي تأسست عام 2018، وتبني اليوم حضورها في الخليج.', ru: 'Лесопромышленная компания полного цикла с Дальнего Востока, основана в 2018 году, сейчас выходит на рынок Залива.' },
+  founderEy: { en: 'A word from our founder', ar: 'كلمة المؤسس', ru: 'Слово основателя' },
+  quote: {
+    en: 'When I first held a piece of properly seasoned timber, feeling its warmth and texture, I knew this was my life’s work. For us, lumber is not merely a commodity. It is a living story of nature, ready to become part of your project.',
+    ar: 'حين أمسكت للمرة الأولى قطعة من الخشب المجفف جيداً وشعرت بدفئها وملمسها، عرفت أن هذا عمل حياتي. بالنسبة لنا، الخشب ليس مجرد سلعة، بل قصة حية من الطبيعة جاهزة لتصبح جزءاً من مشروعكم.',
+    ru: 'Когда я впервые взял в руки хорошо высушенную древесину и почувствовал её тепло и фактуру, я понял, что это дело моей жизни. Для нас пиломатериалы не просто товар. Это живая история природы, готовая стать частью вашего проекта.',
+  },
+  founder: { en: 'Ararat Mkrtchyan, founder of Forest Grand', ar: 'أرارات مكرتشيان، مؤسس فورست غراند', ru: 'Арарат Мкртчян, основатель Forest Grand' },
+  principles: [
+    { en: 'Uncompromising quality', ar: 'جودة بلا تنازلات', ru: 'Бескомпромиссное качество' },
+    { en: 'Careful selection of raw material', ar: 'انتقاء دقيق للمواد الخام', ru: 'Тщательный отбор сырья' },
+    { en: 'Strict drying and processing technology', ar: 'التزام صارم بتقنيات التجفيف والتصنيع', ru: 'Строгое соблюдение технологий сушки и обработки' },
+  ],
+  storyH: { en: 'Our story', ar: 'قصتنا', ru: 'Наша история' },
+  story: [
+    { y: '2018', p: { en: 'LLC ForestGrand is founded in Spassk-Dalny, Primorsky Krai, and becomes a resident of the Free Port of Vladivostok.', ar: 'تأسيس شركة فورست غراند في سباسك-دالني بإقليم بريمورسكي وانضمامها إلى ميناء فلاديفوستوك الحر.', ru: 'Основание ООО «Форестгранд» в Спасске-Дальнем и получение статуса резидента Свободного порта Владивосток.' } },
+    { y: '', p: { en: 'Forest leases grow to 9 plots and more than 500,000 ha on 49-year terms.', ar: 'تتوسع عقود الغابات إلى 9 قطع وأكثر من 500,000 هكتار لمدة 49 عاماً.', ru: 'Аренда расширяется до 9 участков и более 500 000 га на 49 лет.' } },
+    { y: '', p: { en: 'The 19 ha processing complex adds Krafter and ARTIGLIO saw lines, 40 kilns and 4 veneer lines.', ar: 'يضيف مجمع التصنيع (19 هكتاراً) خطي نشر Krafter وARTIGLIO و40 فرناً و4 خطوط قشرة.', ru: 'Комплекс 19 га оснащается линиями Krafter и ARTIGLIO, 40 камерами и 4 линиями шпона.' } },
+    { y: '2024', p: { en: 'More than 150,000 trees replanted.', ar: 'إعادة زراعة أكثر من 150,000 شجرة.', ru: 'Высажено более 150 000 деревьев.' } },
+    { y: '2026', p: { en: 'Forest Grand Middle East: serving the UAE and GCC.', ar: 'فورست غراند الشرق الأوسط: خدمة الإمارات ودول الخليج.', ru: 'Forest Grand Middle East: работа с ОАЭ и странами Залива.' } },
+  ],
+  teamH: { en: 'Our team', ar: 'فريقنا', ru: 'Наша команда' },
+  teamP: { en: `${FACTS.staff} people across forest, mill, logistics and sales. Below, our delegation at the Shanghai flooring exhibition, June 2026.`, ar: `${FACTS.staff} موظف في الغابات والمصنع والخدمات اللوجستية والمبيعات. وفي الصورة وفدنا في معرض شنغهاي للأرضيات، يونيو 2026.`, ru: `${FACTS.staff} сотрудников в лесу, на заводе, в логистике и продажах. На фото наша делегация на выставке напольных покрытий в Шанхае, июнь 2026.` },
+  salesH: { en: 'Sales team', ar: 'فريق المبيعات', ru: 'Отдел продаж' },
+  arman: { en: 'Head of Sales', ar: 'رئيس قسم المبيعات', ru: 'Начальник отдела продаж' },
+  elena: { en: 'Sales Manager', ar: 'مديرة المبيعات', ru: 'Менеджер по продажам' },
+  uaeLead: { en: 'UAE sales contact', ar: 'مسؤول المبيعات في الإمارات', ru: 'Менеджер в ОАЭ' },
+  uaeH: { en: 'In the UAE', ar: 'في الإمارات', ru: 'В ОАЭ' },
+  uaeP: { en: 'A local point of contact for Gulf buyers, working in your time zone and your language.', ar: 'نقطة اتصال محلية لمشتري الخليج، تعمل بتوقيتكم وبلغتكم.', ru: 'Локальный контакт для покупателей Залива: ваш часовой пояс и ваш язык.' },
+  exportH: { en: 'Trusted in 8 export markets', ar: 'موثوقون في 8 أسواق تصدير', ru: '8 экспортных рынков' },
+};
+---
+<Base lang={lang} path="about" title={C.title} description={C.desc}>
+  <section class="page-hero"><div class="wrap"><span class="eyebrow">{tr(UI.nav.about, lang)}</span><h1>{t(C.title)}</h1><p class="lead">{t(C.sub)}</p></div></section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="media ratio-34" style="max-width:420px"><img src="/img/cat/founder.webp" alt={t(C.founder)} loading="lazy" /></div>
+      <div>
+        <span class="eyebrow">{t(C.founderEy)}</span>
+        <blockquote style="margin:0;font-family:var(--font-display);font-size:clamp(1.3rem,2.6vw,1.8rem);line-height:1.4">“{t(C.quote)}”</blockquote>
+        <p class="muted" style="margin-top:16px">{t(C.founder)}</p>
+        <ul class="pillar" style="background:none;border:0;padding:0">{C.principles.map((p) => <li>{t(p)}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>{t(C.storyH)}</h2>
+      <div class="grid g3" style="margin-top:18px">
+        {C.story.map((s) => <div class="card card-pad reveal"><span class="eyebrow" style="margin-bottom:8px">{s.y || '·'}</span><p style="margin:0">{t(s.p)}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t(C.teamH)}</h2>
+      <p class="lead">{t(C.teamP)}</p>
+      <div class="media ratio-169" style="margin-top:18px"><img src={SITE_IMG.team} alt="" loading="lazy" style="object-position:center 35%" /></div>
+      <h3 style="margin-top:36px">{t(C.salesH)}</h3>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><div class="media ratio-43" style="border-radius:0"><img src={SITE_IMG.arman} alt="Arman Ageyan" loading="lazy" style="object-position:center 20%" /></div><div class="card-pad"><b>{lang === 'ru' ? 'Арман Агеян' : lang === 'ar' ? 'أرمان أغيان' : 'Arman Ageyan'}</b><div class="muted small">{t(C.arman)}</div></div></div>
+        <div class="card"><div class="media ratio-43" style="border-radius:0"><img src={SITE_IMG.elena} alt="Elena Bezrukova" loading="lazy" style="object-position:center 20%" /></div><div class="card-pad"><b>{lang === 'ru' ? 'Елена Безрукова' : lang === 'ar' ? 'إيلينا بيزروكوفا' : 'Elena Bezrukova'}</b><div class="muted small">{t(C.elena)}</div></div></div>
+        <div class="card" style="display:flex;flex-direction:column"><div class="media ratio-43" style="border-radius:0;display:grid;place-items:center"><Icon name="user" class="icon" /></div><div class="card-pad"><b class="ph">{lang === 'ar' ? '[الاسم]' : lang === 'ru' ? '[Имя]' : '[Name]'}</b><div class="muted small">{t(C.uaeLead)}</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap split" style="align-items:start">
+      <div>
+        <h2>{t(C.uaeH)}</h2>
+        <p class="lead">{t(C.uaeP)}</p>
+        <div class="kv" style="margin-top:16px">
+          <div><span>{lang === 'ar' ? 'الشركة' : lang === 'ru' ? 'Компания' : 'Company'}</span><b class="ph">{tr(UAE.legalName, lang)}</b></div>
+          <div><span>{lang === 'ar' ? 'الرخصة' : lang === 'ru' ? 'Лицензия' : 'Licence'}</span><b class="ph">{tr(UAE.licence, lang)}</b></div>
+          <div><span>{lang === 'ar' ? 'العنوان' : lang === 'ru' ? 'Адрес' : 'Address'}</span><b class="ph">{tr(UAE.address, lang)}</b></div>
+          <div><span>WhatsApp</span><b class="ph" dir="ltr">{UAE.whatsappDisplay}</b></div>
+        </div>
+      </div>
+      <div>
+        <h2>{t(C.exportH)}</h2>
+        <div class="tags" style="margin-top:14px">{EXPORT_COUNTRIES.map((c) => <span class="tag" style="font-size:.9rem;padding:6px 14px">{t(c)}</span>)}</div>
+        <p class="muted small" style="margin-top:18px">{tr(HQ.legal, lang)} · {tr(HQ.address, lang)}</p>
+      </div>
+    </div>
+  </section>
+</Base>
