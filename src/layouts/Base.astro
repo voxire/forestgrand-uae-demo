@@ -1,0 +1,256 @@
+---
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/noto-kufi-arabic';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '../styles/global.css';
+import Lockup from '../components/Lockup.astro';
+import Icon from '../components/Icon.astro';
+import { LANGS, DEMO, UAE, HQ, FACTS, type Lang, type L10n } from '../data/site';
+import { UI, tr, href, dir, LANG_LABEL, LANG_NAME } from '../i18n/ui';
+import { PRODUCTS, SPECIES } from '../data/products';
+import { ADV, advisorClient } from '../data/advisor';
+
+interface Props {
+  lang: Lang;
+  path?: string;            // path without language, e.g. "products/oak-planed-board"
+  title: L10n;
+  description: L10n;
+  jsonld?: object[];
+  image?: string;
+  embedProducts?: boolean;
+  noindex?: boolean;
+  hero?: boolean;           // page starts with a full-bleed photo: transparent header
+}
+const { lang, path = '', title, description, jsonld = [], image = '/img/deck/plant-aerial.webp', embedProducts = false, noindex = false, hero = false } = Astro.props;
+const site = Astro.site!.toString().replace(/\/$/, '');
+const url = (l: Lang) => `${site}${href(l, path)}`;
+const pageTitle = `${tr(title, lang)} | Forest Grand Middle East`;
+const nav = [
+  ['products', UI.nav.products],
+  ['advisor', UI.nav.advisor],
+  ['origin', UI.nav.origin],
+  ['applications', UI.nav.applications],
+  ['delivery', UI.nav.delivery],
+  ['about', UI.nav.about],
+] as const;
+const current = path.split('/')[0];
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Forest Grand Middle East',
+  alternateName: ['Forest Grand', 'ForestGrand', 'Форестгранд', 'فورست غراند'],
+  url: site,
+  logo: `${site}/img/brand/mark.png`,
+  foundingDate: String(FACTS.founded),
+  parentOrganization: {
+    '@type': 'Organization',
+    name: 'LLC ForestGrand (ООО «Форестгранд»)',
+    url: 'https://forest-grand.ru',
+    taxID: HQ.inn,
+    address: { '@type': 'PostalAddress', streetAddress: 'ul. Krasnogvardeyskaya 130', addressLocality: 'Spassk-Dalny', addressRegion: 'Primorsky Krai', postalCode: '692238', addressCountry: 'RU' },
+  },
+  areaServed: ['AE', 'SA', 'QA', 'OM', 'KW', 'BH'],
+  knowsLanguage: ['en', 'ar', 'ru'],
+};
+
+const clientProducts = PRODUCTS.map((p) => ({
+      slug: p.slug, cat: p.cat, species: p.species, uses: p.uses, img: p.img,
+      name: tr(p.name, lang), short: tr(p.short, lang), onRequest: !!p.onRequest,
+      spec: [p.thickness && `${p.thickness} mm`, p.width && `× ${p.width}`, p.moisture].filter(Boolean).join(' '),
+      sp: p.species.map((s) => tr(SPECIES[s].name, lang)).join(', '),
+    }));
+
+const clientStrings = {
+  lang,
+  added: tr(UI.toast.added, lang),
+  viewQuote: tr(UI.cta.viewQuote, lang),
+  quoteHref: href(lang, 'quote'),
+  waHello: tr(UI.wa.hello, lang),
+  waAbout: tr(UI.wa.about, lang),
+  waNumber: UAE.whatsappNumber,
+};
+const isAr = lang === 'ar';
+const advClient = advisorClient(lang, { addQuote: tr(UI.cta.addQuote, lang), details: tr(UI.cta.details, lang), quoteHref: href(lang, 'quote'), productHref: href(lang, 'products') });
+const AI = {
+  ask: { en: 'Ask AI', ar: 'اسأل الذكاء الاصطناعي', ru: 'Спросить ИИ' },
+  short: { en: 'AI', ar: 'المستشار', ru: 'ИИ' },
+  full: { en: 'Open full advisor', ar: 'افتح المستشار كاملاً', ru: 'Открыть помощника' },
+};
+---
+<!doctype html>
+<html lang={lang} dir={dir(lang)} data-look="uae">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{pageTitle}</title>
+  <meta name="description" content={tr(description, lang)} />
+  <link rel="canonical" href={url(lang)} />
+  {LANGS.map((l) => <link rel="alternate" hreflang={l} href={url(l)} />)}
+  <link rel="alternate" hreflang="x-default" href={url('ar')} />
+  {(DEMO || noindex) && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="theme-color" content="#f4efe6" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={tr(description, lang)} />
+  <meta property="og:image" content={`${site}${image.startsWith('/') ? image : ''}`} />
+  <meta property="og:locale" content={lang === 'en' ? 'en_AE' : lang === 'ar' ? 'ar_AE' : 'ru_RU'} />
+  <link rel="icon" href="/img/brand/mark.png" />
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, look = 'uae';
+      try { look = localStorage.getItem('fg-look') || 'uae'; } catch (e) {}
+      var q = new URLSearchParams(location.search).get('look');
+      if (q === 'classic' || q === 'uae') { look = q; try { localStorage.setItem('fg-look', q); } catch (e) {} }
+      d.setAttribute('data-look', look);
+    })();
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify([org, ...jsonld])} />
+</head>
+<body class={hero ? 'has-hero' : undefined}>
+  <header class="site-header" data-header>
+    <div class="wrap">
+      <Lockup lang={lang} />
+      <nav class="main-nav" aria-label="Main">
+        {[...nav, ['contact', UI.nav.contact]].map(([p, label]) => <a href={href(lang, p as string)} aria-current={current === p ? 'page' : undefined}>{tr(label as L10n, lang)}</a>)}
+      </nav>
+      <div class="header-tools">
+        <div class="lang-switch" role="navigation" aria-label="Language">
+          {LANGS.map((l) => <a href={href(l, path)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : 'false'} title={LANG_NAME[l]}>{LANG_LABEL[l]}</a>)}
+        </div>
+        <a class="icon-btn" href={href(lang, 'quote')} aria-label={tr(UI.nav.quote, lang)}>
+          <Icon name="cart" />
+          <span class="badge-count" data-cart-count>0</span>
+        </a>
+        <button class="icon-btn menu-btn" type="button" data-drawer-open aria-label={tr(UI.nav.menu, lang)}><Icon name="menu" /><span>{tr(UI.nav.menu, lang)}</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="menu" data-drawer aria-hidden="true" role="dialog" aria-label={tr(UI.nav.menu, lang)}>
+    <div class="wrap top">
+      <Lockup lang={lang} />
+      <button class="icon-btn menu-btn" type="button" data-drawer-close aria-label={tr(UI.nav.close, lang)}><Icon name="close" /><span>{tr(UI.nav.close, lang)}</span></button>
+    </div>
+    <div class="wrap body">
+      <nav aria-label="Main">
+        {[...nav, ['quality', UI.nav.quality], ['contact', UI.nav.contact], ['quote', UI.nav.quote]].map(([p, label], i) => (
+          <a href={href(lang, p as string)} aria-current={current === p ? 'page' : undefined}><small>0{i + 1}</small>{tr(label as L10n, lang)}</a>
+        ))}
+      </nav>
+      <aside class="stack">
+        <span class="label">{tr(UI.footer.uae, lang)}</span>
+        <a class="btn btn-wa" data-wa href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.whatsapp, lang)}</a>
+        <div><span class="ph" dir="ltr">{UAE.phone}</span></div>
+        <div><span class="ph">{UAE.email}</span></div>
+        <div><span class="ph">{tr(UAE.address, lang)}</span></div>
+        <hr class="hr" />
+        <div class="lang-switch">{LANGS.map((l) => <a href={href(l, path)} lang={l} aria-current={l === lang ? 'true' : 'false'}>{LANG_NAME[l]}</a>)}</div>
+      </aside>
+    </div>
+  </div>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <Lockup lang={lang} />
+          <p class="small" style="margin-top:16px;max-width:30ch;opacity:.75">{tr(UI.tagline, lang)}</p>
+          <a class="btn btn-wa btn-sm" data-wa href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.whatsappShort, lang)}</a>
+        </div>
+        <div>
+          <h4>{tr(UI.footer.explore, lang)}</h4>
+          <ul>
+            <li><a href={href(lang, 'products')}>{tr(UI.nav.products, lang)}</a></li>
+            <li><a href={href(lang, 'advisor')}>{tr(UI.nav.advisor, lang)}</a></li>
+            <li><a href={href(lang, 'origin')}>{tr(UI.nav.origin, lang)}</a></li>
+            <li><a href={href(lang, 'applications')}>{tr(UI.nav.applications, lang)}</a></li>
+            <li><a href={href(lang, 'delivery')}>{tr(UI.nav.delivery, lang)}</a></li>
+            <li><a href={href(lang, 'quality')}>{tr(UI.nav.quality, lang)}</a></li>
+            <li><a href={href(lang, 'about')}>{tr(UI.nav.about, lang)}</a></li>
+            <li><a href={href(lang, 'contact')}>{tr(UI.nav.contact, lang)}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>{tr(UI.footer.uae, lang)}</h4>
+          <ul>
+            <li><span class="ph">{tr(UAE.legalName, lang)}</span></li>
+            <li><span class="ph">{tr(UAE.address, lang)}</span></li>
+            <li><span class="ph">{UAE.whatsappDisplay}</span></li>
+            <li><span class="ph">{UAE.email}</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>{tr(UI.footer.parent, lang)}</h4>
+          <ul>
+            <li>{tr(HQ.legal, lang)}</li>
+            <li>{tr(HQ.address, lang)}</li>
+            <li><span dir="ltr">INN {HQ.inn} · OGRN {HQ.ogrn}</span></li>
+            <li><a href="https://forest-grand.ru" rel="noopener" target="_blank">forest-grand.ru</a></li>
+          </ul>
+          <h4 style="margin-top:20px">{tr(UI.footer.demo, lang)}</h4>
+          <ul>
+            <li><a href={href(lang, 'inbox')}>{tr(UI.footer.inbox, lang)}</a></li>
+            <li><a href={href(lang, 'phase-2')}>{tr(UI.footer.phase2, lang)}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="legal">
+        <span>© 2018–2026 {tr(UI.footer.rights, lang)}{isAr && <> · {tr(UI.arabicReview, lang)}</>}</span>
+        <span>
+          {LANGS.map((l, i) => <>{i > 0 && ' · '}<a href={href(l, path)} lang={l}>{LANG_NAME[l]}</a></>)}
+          <button class="look-dot" type="button" data-look-open aria-label={tr(UI.look.title, lang)} title=""></button>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="fab-stack no-print">
+    <button class="fab-ai" type="button" data-ai-open aria-expanded="false" aria-controls="ai-panel"><span class="fab-ai-dot"></span><Icon name="spark" class="icon-sm" /><span class="long">{tr(AI.ask, lang)}</span><span class="short">{tr(AI.short, lang)}</span></button>
+    <a class="fab-wa" data-wa href="#" aria-label={tr(UI.cta.whatsapp, lang)}><Icon name="whatsapp" /></a>
+  </div>
+
+  <div class="ai-panel chat" id="ai-panel" data-ai-panel role="dialog" aria-label={tr(ADV.name, lang)}>
+    <div class="chat-head">
+      <span class="avatar"><Icon name="spark" class="icon-sm" /></span>
+      <div style="flex:1;min-width:0"><b>{tr(ADV.name, lang)}</b><div class="small muted"><span class="dot-new"></span>{tr(ADV.status, lang)}</div></div>
+      <button class="icon-btn" type="button" data-restart aria-label={tr(ADV.restart, lang)} title={tr(ADV.restart, lang)}><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7"/></svg></button>
+      <button class="icon-btn" type="button" data-ai-close aria-label={tr(UI.nav.close, lang)}><Icon name="close" class="icon-sm" /></button>
+    </div>
+    <div class="chat-log" data-log aria-live="polite"></div>
+    <div class="chat-chips" data-chips></div>
+    <form class="chat-input" data-form>
+      <input type="text" data-input placeholder={tr(ADV.placeholder, lang)} aria-label={tr(ADV.placeholder, lang)} autocomplete="off" />
+      <button class="btn btn-primary btn-sm" type="submit" aria-label={tr(ADV.send, lang)}><Icon name="send" class="icon-sm flip" /></button>
+    </form>
+    <a class="ai-full" href={href(lang, 'advisor')}>{tr(AI.full, lang)} <Icon name="arrow" class="icon-sm flip" /></a>
+  </div>
+  <div class="wood-progress" aria-hidden="true"></div>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <div class="look-panel" data-look-panel role="dialog" aria-label={tr(UI.look.title, lang)}>
+    <div class="row" style="justify-content:space-between">
+      <b class="small">{tr(UI.look.title, lang)}</b>
+      <button class="icon-btn" style="width:32px;height:32px;margin:0;border:0" type="button" data-look-close aria-label={tr(UI.nav.close, lang)}><Icon name="close" class="icon-sm" /></button>
+    </div>
+    <button type="button" data-look-set="uae"><span class="swatch" style="background:linear-gradient(135deg,#f4efe6 50%,#7a4e2d 50%);border:1px solid #ddd4c5"></span>{tr(UI.look.uae, lang)}</button>
+    <button type="button" data-look-set="classic"><span class="swatch" style="background:linear-gradient(135deg,#ffffff 50%,#1f7b5a 50%);border:1px solid #ddd"></span>{tr(UI.look.classic, lang)}</button>
+  </div>
+
+  <script is:inline type="application/json" id="fg-strings" set:html={JSON.stringify(clientStrings)} />
+  <script is:inline type="application/json" id="fg-products" set:html={JSON.stringify(clientProducts)} />
+  <script is:inline type="application/json" id="fg-adv" set:html={JSON.stringify(advClient)} />
+  <script is:inline src="/js/app.js"></script>
+  <script is:inline src="/js/advisor.js"></script>
+  <slot name="scripts" />
+  <script>import '../scripts/motion.ts';</script>
+</body>
+</html>
