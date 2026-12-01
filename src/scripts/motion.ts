@@ -1,5 +1,5 @@
 // Forest Grand motion system (GSAP + ScrollTrigger).
-// 1. A wooden plank that travels from section to section on the home page.
+// 1. Oak-grain rules that draw across the page once as each section arrives.
 // 2. Wood-panel wipes that uncover images.
 // 3. Word-by-word heading reveals, hero intro, wood scroll-progress bar.
 // 4. A pinned horizontal "forest to port" strip, a species marquee, batched card reveals.
@@ -98,43 +98,20 @@ if (reduce) {
         x: () => (rtl ? dist() : -dist()), ease: 'none',
         scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
       });
-      const plk = document.querySelector<HTMLElement>('[data-plank]');
-      if (plk) ScrollTrigger.create({
-        trigger: sec, start: 'top 60%', end: () => '+=' + (dist() + window.innerHeight * 0.6),
-        onEnter: () => gsap.to(plk, { autoAlpha: 0, duration: 0.3 }), onLeave: () => gsap.to(plk, { autoAlpha: 1, duration: 0.4 }),
-        onEnterBack: () => gsap.to(plk, { autoAlpha: 0, duration: 0.3 }), onLeaveBack: () => gsap.to(plk, { autoAlpha: 1, duration: 0.4 }),
-      });
       $<HTMLElement>('.h-panel img', sec).forEach((img) => {
         gsap.fromTo(img, { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), scrub: true } });
       });
     });
   });
 
-  // ---------- The travelling plank ----------
-  // Each [data-plank-stop] is an empty slot in the layout. The plank lies in a slot, then flies,
-  // turns over and stretches into the next slot as you scroll between them.
-  const plank = document.querySelector<HTMLElement>('[data-plank]');
-  const stops = $<HTMLElement>('[data-plank-stop]');
-  if (plank && stops.length > 1) {
-    const box = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      const h = plank.offsetHeight;
-      return { x: r.left + window.scrollX, y: r.top + window.scrollY + r.height / 2 - h / 2, w: Math.max(40, r.width) };
-    };
-    const rot = (el: HTMLElement) => parseFloat(el.dataset.rot || '0');
-    const first = stops[0];
-    gsap.set(plank, { x: () => box(first).x, y: () => box(first).y, width: () => box(first).w, rotation: rot(first), opacity: 0 });
-    gsap.to(plank, { autoAlpha: 1, duration: 1.2, delay: 1.4 });
-    for (let i = 0; i < stops.length - 1; i++) {
-      const a = stops[i], b = stops[i + 1];
-      const turn = i % 2 === 0 ? 180 : -180;
-      gsap.timeline({ scrollTrigger: { trigger: a, endTrigger: b, start: 'center 55%', end: 'center 55%', scrub: 1, invalidateOnRefresh: true } })
-        .fromTo(plank,
-          { x: () => box(a).x, y: () => box(a).y, width: () => box(a).w, rotation: rot(a), rotationX: 0 },
-          { x: () => box(b).x, y: () => box(b).y, width: () => box(b).w, rotation: rot(b), rotationX: turn, ease: 'sine.inOut', immediateRender: false })
-        .to(plank, { rotationY: rtl ? -25 : 25, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0);
-    }
-  }
+  // ---------- Oak-grain section rules ----------
+  // Each rule draws across once when its section arrives, a light sweeps along the grain, then it stays still.
+  $<HTMLElement>('[data-grain]').forEach((el) => {
+    const line = el.querySelector('i'), num = el.querySelector('span');
+    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true }, onComplete: () => el.classList.add('shine') })
+      .fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: 'power3.inOut' })
+      .fromTo(num, { autoAlpha: 0, x: rtl ? 12 : -12 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'power2.out' }, 0.15);
+  });
 
   // ---------- Fades for anything else marked .reveal ----------
   $<HTMLElement>('.reveal').forEach((el) => {
