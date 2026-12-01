@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, FACTS, UAE, HQ, EXPORT_COUNTRIES, type Lang } from '../../data/site';
+import { PRODUCTS, CATS, SPECIES } from '../../data/products';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'Company profile', ar: 'ملف الشركة', ru: 'Профиль компании' },
+  desc: { en: 'Forest Grand company profile: forests, capacity, range, logistics and contacts.', ar: 'ملف شركة فورست غراند: الغابات والطاقة والتشكيلة والخدمات اللوجستية وجهات الاتصال.', ru: 'Профиль Forest Grand: леса, мощности, ассортимент, логистика, контакты.' },
+  print: { en: 'Save as PDF', ar: 'حفظ كملف PDF', ru: 'Сохранить в PDF' },
+  sample: { en: 'Sample profile generated from the website content. The final version is designed with Forest Grand.', ar: 'ملف نموذجي مُنشأ من محتوى الموقع. تُصمَّم النسخة النهائية مع فورست غراند.', ru: 'Пример профиля из материалов сайта. Финальная версия делается вместе с Forest Grand.' },
+  intro: { en: 'Forest Grand is a full-cycle timber company founded in 2018 in Spassk-Dalny, Primorsky Krai, in the Russian Far East. We harvest, saw, dry, grade and ship our own timber, and now serve buyers in the UAE and the GCC as Forest Grand Middle East.', ar: 'فورست غراند شركة أخشاب متكاملة تأسست عام 2018 في سباسك-دالني بإقليم بريمورسكي في الشرق الأقصى الروسي. نحصد أخشابنا وننشرها ونجففها ونفرزها ونشحنها بأنفسنا، ونخدم اليوم المشترين في الإمارات والخليج باسم فورست غراند الشرق الأوسط.', ru: 'Компания полного цикла Forest Grand основана в 2018 году в Спасске-Дальнем (Приморский край). Мы сами заготавливаем, пилим, сушим, сортируем и отгружаем древесину, а теперь работаем с покупателями в ОАЭ и странах Залива как Forest Grand Middle East.' },
+  facts: { en: 'Key facts', ar: 'حقائق رئيسية', ru: 'Ключевые факты' },
+  range: { en: 'Range', ar: 'التشكيلة', ru: 'Ассортимент' },
+  logistics: { en: 'Logistics', ar: 'الخدمات اللوجستية', ru: 'Логистика' },
+  contacts: { en: 'Contacts', ar: 'جهات الاتصال', ru: 'Контакты' },
+};
+const facts = [
+  [FACTS.forestHa + ' ha', { en: 'leased forest, 9 plots, 49-year leases', ar: 'غابات مستأجرة، 9 قطع، عقود 49 عاماً', ru: 'леса в аренде, 9 участков, 49 лет' }],
+  [FACTS.harvestM3 + ' m³', { en: 'harvest a year', ar: 'حصاد سنوي', ru: 'заготовка в год' }],
+  [FACTS.outputM3 + ' m³', { en: 'lumber, veneer and pellets a year', ar: 'أخشاب وقشرة وكريات سنوياً', ru: 'пиломатериалы, шпон, пеллеты в год' }],
+  ['19 ha', { en: 'processing complex', ar: 'مجمع تصنيع', ru: 'производственный комплекс' }],
+  ['40', { en: 'drying kilns, 80–125 m³ each', ar: 'فرن تجفيف، 80–125 م³', ru: 'сушильных камер по 80–125 м³' }],
+  ['400+', { en: 'employees', ar: 'موظف', ru: 'сотрудников' }],
+] as const;
+const cats = ['exterior', 'interior', 'boards', 'veneer', 'logs'] as const;
+---
+<Base lang={lang} path="profile" title={C.title} description={C.desc} noindex>
+  <section class="section tight">
+    <div class="wrap"><div style="max-width:900px">
+      <div class="row no-print" style="justify-content:space-between;margin-bottom:18px">
+        <span class="tag brass">{t(C.sample)}</span>
+        <button class="btn btn-primary btn-sm" type="button" onclick="window.print()"><Icon name="print" class="icon-sm" /> {t(C.print)}</button>
+      </div>
+      <div class="card card-pad">
+        <img src="/img/brand/logo-full.png" alt="Forest Grand" style="height:54px;width:auto;background:#fff;padding:6px;border-radius:6px" />
+        <h1 style="font-size:2rem;margin-top:18px">Forest Grand · {tr(UI.region, lang)}</h1>
+        <p class="lead">{t(C.intro)}</p>
+        <h2 style="font-size:1.3rem;margin-top:22px">{t(C.facts)}</h2>
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">{facts.map(([n, l]) => <div class="stat"><b dir="ltr">{n}</b><span>{t(l)}</span></div>)}</div>
+        <h2 style="font-size:1.3rem;margin-top:22px">{t(C.range)}</h2>
+        <table class="table">
+          <tbody>{cats.map((c) => <tr><th style="width:34%">{tr(CATS[c], lang)}</th><td>{PRODUCTS.filter((p) => p.cat === c).map((p) => tr(p.name, lang)).join(' · ')}</td></tr>)}
+            <tr><th>{tr(CATS.onrequest, lang)}</th><td>{PRODUCTS.filter((p) => p.onRequest && p.cat === 'onrequest').map((p) => tr(p.name, lang)).join(' · ')}</td></tr>
+          </tbody>
+        </table>
+        <h2 style="font-size:1.3rem;margin-top:22px">{t(C.logistics)}</h2>
+        <p class="muted">{lang === 'ar' ? '3 خطوط سكك فرعية، 30 عربة مغطاة، أكثر من 50 شاحنة أخشاب، تخليص جمركي داخلي. شروط FCA وCFR وCIF. الجملة من 40 م³. التصدير إلى: ' : lang === 'ru' ? '3 ж/д тупика, 30 крытых вагонов, 50+ лесовозов, своя таможня. FCA, CFR, CIF. Опт от 40 м³. Экспорт: ' : '3 rail sidings, 30 covered wagons, 50+ timber trucks, in-house customs. FCA, CFR, CIF. Wholesale from 40 m³. Exporting to: '}{EXPORT_COUNTRIES.map((c) => t(c)).join(', ')}.</p>
+        <h2 style="font-size:1.3rem;margin-top:22px">{t(C.contacts)}</h2>
+        <div class="kv">
+          <div><span>{tr(UI.footer.uae, lang)}</span><b class="ph">{tr(UAE.legalName, lang)} · {UAE.whatsappDisplay} · {UAE.email}</b></div>
+          <div><span>{tr(UI.footer.parent, lang)}</span><b>{tr(HQ.legal, lang)} · {tr(HQ.address, lang)} · {HQ.web}</b></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+</Base>
