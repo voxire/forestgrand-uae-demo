@@ -1,0 +1,192 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { LANGS, UAE, FACTS, type Lang } from '../../../data/site';
+import { PRODUCTS, CATS, SPECIES, USES, gulfNote, type Product } from '../../../data/products';
+import { UI, tr, href } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => PRODUCTS.map((p) => ({ params: { lang, slug: p.slug }, props: { p } })));
+}
+const lang = Astro.params.lang as Lang;
+const { p } = Astro.props as { p: Product };
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const name = tr(p.name, lang);
+const imgs = [p.img, ...p.gallery];
+const related = PRODUCTS.filter((x) => x.slug !== p.slug && (x.cat === p.cat || x.species.some((s) => p.species.includes(s)))).slice(0, 3);
+
+const C = {
+  desc: {
+    en: `${p.name.en} from Forest Grand: ${p.short.en} Specifications, sizes and grades, delivered to the UAE and GCC. Add to a quote or ask on WhatsApp.`,
+    ar: `${p.name.ar} من فورست غراند: ${p.short.ar} المواصفات والمقاسات والدرجات مع التوصيل إلى الإمارات والخليج. أضف إلى عرض السعر أو اسأل عبر واتساب.`,
+    ru: `${p.name.ru} от Forest Grand: ${p.short.ru} Характеристики, размеры и сорт, доставка в ОАЭ и страны Залива.`,
+  },
+  specs: { en: 'Specifications', ar: 'المواصفات', ru: 'Характеристики' },
+  qty: { en: 'Quantity, m³', ar: 'الكمية، م³', ru: 'Объём, м³' },
+  gulf: { en: 'For the Gulf climate', ar: 'لمناخ الخليج', ru: 'Для климата Залива' },
+  packing: { en: 'Packing', ar: 'التغليف', ru: 'Упаковка' },
+  packingV: { en: 'Strapped packs for container loading. [Pack sizes and wrapping to confirm]', ar: 'حزم مربوطة للتحميل في الحاويات. [مقاسات الحزم والتغليف قيد التأكيد]', ru: 'Пакеты в обвязке для контейнерной загрузки. [Размеры пакетов и упаковка уточняются]' },
+  docs: { en: 'Quality and documents', ar: 'الجودة والمستندات', ru: 'Качество и документы' },
+  gostLine: { en: 'Softwood lumber produced to GOST 8486-86', ar: 'أخشاب ليّنة منتجة وفق معيار GOST 8486-86', ru: 'Хвойные пиломатериалы по ГОСТ 8486-86' },
+  gradeLine: { en: 'Graded AB/BC as listed in our catalogue', ar: 'مفروزة بدرجة AB/BC كما في كتالوجنا', ru: 'Сорт AB/BC согласно каталогу' },
+  exportDocs: { en: 'Export documents for the UAE [list to confirm: phytosanitary certificate, certificate of origin, packing list]', ar: 'مستندات التصدير إلى الإمارات [القائمة قيد التأكيد: شهادة صحة نباتية، شهادة منشأ، قائمة تعبئة]', ru: 'Экспортные документы для ОАЭ [перечень уточняется: фитосанитарный сертификат, сертификат происхождения, упаковочный лист]' },
+  uses: { en: 'Typical uses', ar: 'الاستخدامات الشائعة', ru: 'Применение' },
+  related: { en: 'You may also need', ar: 'قد تحتاج أيضاً', ru: 'Также может понадобиться' },
+  faqH: { en: 'Questions buyers ask', ar: 'أسئلة يطرحها المشترون', ru: 'Частые вопросы' },
+  source: { en: 'Source', ar: 'المصدر', ru: 'Источник' },
+  sheetTitle: { en: 'Product specification sheet', ar: 'ورقة مواصفات المنتج', ru: 'Спецификация продукции' },
+};
+const faq = [
+  {
+    q: { en: `Can you cut ${p.name.en.toLowerCase()} to custom sizes?`, ar: `هل يمكن تصنيع ${p.name.ar} بمقاسات خاصة؟`, ru: `Можно ли изготовить «${p.name.ru}» в нестандартных размерах?` },
+    a: { en: 'Yes. Our full-cycle production works to your dimensions, moisture, grade and packing. Send your sizes with your quote request.', ar: 'نعم. إنتاجنا المتكامل يعمل وفق مقاساتكم والرطوبة والدرجة والتغليف المطلوبة. أرسلوا المقاسات مع طلب عرض السعر.', ru: 'Да. Полный цикл производства позволяет выполнить ваши размеры, влажность, сорт и упаковку. Укажите их в запросе.' },
+  },
+  {
+    q: { en: 'What is the minimum order to the UAE?', ar: 'ما الحد الأدنى للطلب إلى الإمارات؟', ru: 'Какой минимальный заказ в ОАЭ?' },
+    a: { en: `Wholesale orders start from ${FACTS.minWholesale} m³. ${p.minQty ? `Our catalogue lists ${p.minQty} per shipping container for this item.` : ''} Mixed loads: [to confirm].`, ar: `طلبات الجملة تبدأ من ${FACTS.minWholesale} م³. ${p.minQty ? `يذكر كتالوجنا ${p.minQty} لكل حاوية شحن لهذا المنتج.` : ''} الشحنات المختلطة: [قيد التأكيد].`, ru: `Оптовые поставки от ${FACTS.minWholesale} м³. ${p.minQty ? `В каталоге для этой позиции: ${p.minQty} на контейнер.` : ''} Сборные контейнеры: [уточняется].` },
+  },
+  {
+    q: { en: 'How long does delivery to Jebel Ali take?', ar: 'كم تستغرق مدة التوصيل إلى جبل علي؟', ru: 'Сколько идёт доставка в Джебель-Али?' },
+    a: { en: 'Lead time is confirmed with each offer: production time plus sea transit from the Russian Far East. [Typical lead time to confirm]', ar: 'تُحدَّد المدة مع كل عرض: وقت الإنتاج زائد الشحن البحري من الشرق الأقصى الروسي. [المدة المعتادة قيد التأكيد]', ru: 'Срок указывается в КП: производство плюс морская перевозка с Дальнего Востока. [Типичный срок уточняется]' },
+  },
+];
+const ld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Product', name, description: tr(p.short, lang), image: p.img.startsWith('http') ? p.img : `${Astro.site}${p.img.slice(1)}`,
+    brand: { '@type': 'Brand', name: 'Forest Grand' }, category: tr(CATS[p.cat], lang),
+    material: p.species.map((s) => SPECIES[s].name.en).join(', '),
+    additionalProperty: [
+      p.thickness && { '@type': 'PropertyValue', name: 'Thickness', value: p.thickness, unitCode: 'MMT' },
+      p.width && { '@type': 'PropertyValue', name: 'Width', value: p.width, unitCode: 'MMT' },
+      p.length && { '@type': 'PropertyValue', name: 'Length', value: p.length, unitCode: 'MMT' },
+      p.grade && { '@type': 'PropertyValue', name: 'Grade', value: p.grade },
+      p.moisture && { '@type': 'PropertyValue', name: 'Moisture content', value: p.moisture },
+    ].filter(Boolean),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: t(f.q), acceptedAnswer: { '@type': 'Answer', text: t(f.a) } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Forest Grand', item: `${Astro.site}${lang}/` },
+    { '@type': 'ListItem', position: 2, name: tr(UI.nav.products, lang), item: `${Astro.site}${lang}/products/` },
+    { '@type': 'ListItem', position: 3, name },
+  ] },
+];
+const rows: [any, string | undefined][] = [
+  [UI.spec.species, p.species.map((s) => tr(SPECIES[s].name, lang)).join(', ')],
+  [UI.spec.thickness, p.thickness],
+  [UI.spec.width, p.width],
+  [UI.spec.length, p.length],
+  [UI.spec.grade, p.grade],
+  [UI.spec.moisture, p.moisture ? `${p.moisture} (${tr(UI.spec.kiln, lang)})` : undefined],
+  [UI.spec.finish, p.finish ? tr(p.finish, lang) : undefined],
+  [UI.spec.minQty, p.minQty],
+  [UI.spec.options, p.options ? tr(p.options, lang) : undefined],
+];
+---
+<Base lang={lang} path={`products/${p.slug}`} title={{ en: p.name.en, ar: p.name.ar, ru: p.name.ru }} description={C.desc} jsonld={ld} image={p.img}>
+  <section class="section tight">
+    <div class="wrap">
+      <nav class="breadcrumb no-print"><a href={href(lang)}>Forest Grand</a><span>/</span><a href={href(lang, 'products')}>{tr(UI.nav.products, lang)}</a><span>/</span><span>{name}</span></nav>
+      <div class="print-only" style="margin-bottom:12px"><img src="/img/brand/logo-full.png" alt="Forest Grand" style="height:40px;width:auto" /><p style="margin:6px 0 0">{t(C.sheetTitle)}</p></div>
+      <div class="pd">
+        <div>
+          <div class="media gallery-main"><img src={imgs[0]} alt={name} data-main fetchpriority="high" /></div>
+          {imgs.length > 1 && (
+            <div class="thumbs no-print">
+              {imgs.map((src, i) => <button type="button" data-thumb={src} aria-current={i === 0 ? 'true' : 'false'}><img src={src} alt="" loading="lazy" /></button>)}
+            </div>
+          )}
+        </div>
+        <div class="pd-info">
+          <div class="tags" style="margin-bottom:12px">
+            <a class="tag" href={`${href(lang, 'products')}?cat=${p.cat}`}>{tr(CATS[p.cat], lang)}</a>
+            {p.gost && <span class="tag green">GOST 8486-86</span>}
+            {p.onRequest && <span class="tag brass">{tr(UI.spec.onRequest, lang)}</span>}
+          </div>
+          <h1 style="font-size:clamp(1.9rem,4.4vw,3rem)">{name}</h1>
+          <p class="lead">{tr(p.short, lang)}</p>
+
+          <div class="no-print" style="margin:22px 0">
+            <div class="row">
+              <div class="qty" data-qty-box>
+                <button type="button" data-step="-1" aria-label="−">−</button>
+                <input id="qty" type="number" min="1" value={p.minQty ? p.minQty : FACTS.minWholesale} inputmode="numeric" aria-label={t(C.qty)} />
+                <button type="button" data-step="1" aria-label="+">+</button>
+              </div>
+              <span class="muted small">{t(C.qty)}</span>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn btn-primary" type="button" data-add={p.slug} data-qty-from="#qty" data-source="product page"><Icon name="plus" class="icon-sm" /> {tr(UI.cta.addQuote, lang)}</button>
+              <a class="btn btn-wa" data-wa data-wa-text={name} href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.whatsapp, lang)}</a>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn btn-ghost btn-sm" type="button" onclick="window.print()"><Icon name="print" class="icon-sm" /> {tr(UI.cta.specSheet, lang)}</button>
+              <a class="btn btn-ghost btn-sm" href={href(lang, 'advisor')}><Icon name="spark" class="icon-sm" /> {tr(UI.cta.advisor, lang)}</a>
+            </div>
+          </div>
+
+          <h2 style="font-size:1.3rem;margin-top:8px">{t(C.specs)}</h2>
+          {p.onRequest ? (
+            <p class="notice">{tr(UI.spec.onRequest, lang)}. {tr(UI.spec.custom, lang)}.</p>
+          ) : (
+            <table class="spec">
+              <tbody>
+                {rows.filter(([, v]) => v).map(([k, v]) => <tr><th>{tr(k, lang)}</th><td dir={/^[\d\s/–()+.,×]+$|AB\/BC/.test(v!) ? 'ltr' : undefined} style="text-align:start">{v}</td></tr>)}
+              </tbody>
+            </table>
+          )}
+          {!p.onRequest && <p class="faint small" style="margin-top:8px">{tr(UI.spec.custom, lang)}. {p.minQty && tr(UI.spec.minNote, lang)}</p>}
+
+          <ul class="pillar" style="background:none;border:0;padding:0;margin-top:18px">
+            {p.bullets[lang].map((b) => <li>{b}</li>)}
+          </ul>
+
+          <div class="notice gulf" style="margin-top:20px">
+            <strong>{t(C.gulf)}</strong>
+            {tr(gulfNote(p), lang)}
+          </div>
+
+          <div style="margin-top:22px" class="stack">
+            <div><b>{t(C.uses)}:</b> <span class="muted">{p.uses.map((u) => tr(USES[u], lang)).join(' · ')}</span></div>
+            <div><b>{t(C.packing)}:</b> <span class="muted">{t(C.packingV).replace(/\[(.*)\]/, '')}</span><span class="ph">{(t(C.packingV).match(/\[(.*)\]/) || [])[1]}</span></div>
+          </div>
+
+          <h3 style="margin-top:26px;font-size:1.1rem">{t(C.docs)}</h3>
+          <ul class="pillar" style="background:none;border:0;padding:0">
+            {p.gost && <li>{t(C.gostLine)}</li>}
+            {p.grade && <li>{t(C.gradeLine)}</li>}
+            <li>{t(C.exportDocs).replace(/\[.*\]/, '')}<span class="ph">{(t(C.exportDocs).match(/\[(.*)\]/) || [])[1]}</span></li>
+          </ul>
+          <div class="print-only"><p>Forest Grand Middle East · <span>{UAE.whatsappDisplay}</span> · {UAE.email}</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt no-print">
+    <div class="wrap">
+      <h2 style="font-size:1.6rem">{t(C.faqH)}</h2>
+      <div class="accordion">
+        {faq.map((f) => <details><summary>{t(f.q)}</summary><p>{t(f.a)}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section no-print">
+      <div class="wrap">
+        <h2 style="font-size:1.6rem">{t(C.related)}</h2>
+        <div class="grid g3" style="margin-top:18px">{related.map((r) => <ProductCard p={r} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <script is:inline slot="scripts">
+    document.addEventListener('click', function (e) {
+      var th = e.target.closest('[data-thumb]');
+      if (th) { document.querySelector('[data-main]').src = th.getAttribute('data-thumb'); document.querySelectorAll('[data-thumb]').forEach(function (b) { b.setAttribute('aria-current', b === th ? 'true' : 'false'); }); }
+      var st = e.target.closest('[data-step]');
+      if (st) { var i = document.getElementById('qty'); i.value = Math.max(1, (Number(i.value) || 0) + Number(st.getAttribute('data-step'))); }
+    });
+  </script>
+</Base>
