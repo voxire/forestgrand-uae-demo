@@ -1,0 +1,18 @@
+---
+// Forest Grand mark and wordmark, unchanged, with the regional line.
+// Middle East look: mark + light wordmark + "MIDDLE EAST".
+// Classic look: mark + dark wordmark + the original descriptor.
+import type { Lang } from '../data/site';
+import { UI, tr, href } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+---
+<a class="lockup" href={href(lang)} aria-label="Forest Grand Middle East" data-lockup>
+  <img class="mark" src="/img/brand/mark.png" alt="" width="38" height="35" />
+  <span class="words">
+    <img class="wordmark wm-light" src="/img/brand/wordmark-light.png" alt="Forest Grand" width="118" height="19" />
+    <img class="wordmark wm-dark" src="/img/brand/wordmark-dark.png" alt="Forest Grand" width="118" height="19" />
+    <span class="region">{tr(UI.region, lang)}</span>
+    <span class="classic-tag">{tr(UI.classicTag, lang)}</span>
+  </span>
+</a>
