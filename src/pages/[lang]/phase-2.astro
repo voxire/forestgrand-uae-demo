@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, type Lang } from '../../data/site';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+const C = {
+  title: { en: 'What comes next: Phase 2', ar: 'الخطوة التالية: المرحلة الثانية', ru: 'Что дальше: этап 2' },
+  desc: { en: 'Planned features after launch.', ar: 'الميزات المخطط لها بعد الإطلاق.', ru: 'Функции после запуска.' },
+  sub: { en: 'The demo shows Phase 1. Once the site is live and bringing in requests, these turn it into a sales system.', ar: 'تعرض هذه النسخة المرحلة الأولى. بعد إطلاق الموقع واستقبال الطلبات، تحوّله هذه الميزات إلى نظام مبيعات.', ru: 'Демо показывает этап 1. Когда сайт заработает и пойдут заявки, эти функции превратят его в систему продаж.' },
+  p1: { en: 'Phase 1: launch', ar: 'المرحلة الأولى: الإطلاق', ru: 'Этап 1: запуск' },
+  p2: { en: 'Phase 2: grow', ar: 'المرحلة الثانية: النمو', ru: 'Этап 2: развитие' },
+};
+const P1 = [
+  { en: 'Website in English, Arabic (RTL) and Russian', ar: 'موقع بالإنجليزية والعربية (من اليمين لليسار) والروسية', ru: 'Сайт на английском, арабском (RTL) и русском' },
+  { en: 'Catalogue, product pages, spec sheets', ar: 'الكتالوج وصفحات المنتجات وأوراق المواصفات', ru: 'Каталог, карточки, спецификации' },
+  { en: 'Quote cart to WhatsApp and email, volume calculator', ar: 'سلة عرض السعر إلى واتساب والبريد، وحاسبة الحجم', ru: 'Корзина запроса в WhatsApp и почту, калькулятор объёма' },
+  { en: 'AI Timber Advisor in three languages', ar: 'مستشار الأخشاب بالذكاء الاصطناعي بثلاث لغات', ru: 'ИИ-помощник на трёх языках' },
+  { en: 'Lead inbox for the sales team', ar: 'صندوق طلبات لفريق المبيعات', ru: 'Входящие заявки для отдела продаж' },
+  { en: 'Local and AI search setup: titles, schema, hreflang, FAQs', ar: 'تهيئة البحث المحلي وبحث الذكاء الاصطناعي: العناوين والبيانات المنظمة وhreflang والأسئلة الشائعة', ru: 'Настройка локального и ИИ-поиска: заголовки, schema, hreflang, FAQ' },
+];
+const P2 = [
+  { icon: 'user', h: { en: 'Trade accounts', ar: 'حسابات تجارية', ru: 'Кабинет оптовика' }, p: { en: 'Approved buyers log in to see their price list, past orders and reorder in a tap.', ar: 'يدخل المشترون المعتمدون لرؤية قائمة أسعارهم وطلباتهم السابقة وإعادة الطلب بلمسة.', ru: 'Одобренные покупатели видят свой прайс, историю заказов и повторяют заказ в одно касание.' } },
+  { icon: 'ship', h: { en: 'Order and shipment tracking', ar: 'تتبع الطلبات والشحنات', ru: 'Отслеживание заказов и отгрузок' }, p: { en: 'Status from production to rail, vessel and port, with documents attached.', ar: 'الحالة من الإنتاج إلى القطار والسفينة والميناء مع المستندات المرفقة.', ru: 'Статус от производства до вагона, судна и порта, с документами.' } },
+  { icon: 'inbox', h: { en: 'CRM for the sales team', ar: 'نظام إدارة العملاء لفريق المبيعات', ru: 'CRM для отдела продаж' }, p: { en: 'Every request becomes a deal with owner, stage and follow-up reminders.', ar: 'يتحول كل طلب إلى صفقة لها مسؤول ومرحلة وتذكيرات متابعة.', ru: 'Каждая заявка становится сделкой с ответственным, этапом и напоминаниями.' } },
+  { icon: 'whatsapp', h: { en: 'Advisor on WhatsApp', ar: 'المستشار على واتساب', ru: 'Помощник в WhatsApp' }, p: { en: 'The same Timber Advisor answers on WhatsApp Business, day and night.', ar: 'يجيب مستشار الأخشاب نفسه على واتساب للأعمال ليلاً ونهاراً.', ru: 'Тот же помощник отвечает в WhatsApp Business круглосуточно.' } },
+  { icon: 'ruler', h: { en: 'Project-volume calculator', ar: 'حاسبة كميات المشاريع', ru: 'Калькулятор объёма проекта' }, p: { en: 'From deck area or a cutting list to m³, pieces and containers.', ar: 'من مساحة التراس أو قائمة القص إلى م³ وعدد القطع والحاويات.', ru: 'От площади террасы или раскроя к м³, штукам и контейнерам.' } },
+  { icon: 'pin', h: { en: 'Google Business Profile', ar: 'ملف Google التجاري', ru: 'Профиль в Google' }, p: { en: 'Show up on Maps for "timber supplier Dubai" with reviews and photos.', ar: 'الظهور على الخرائط لعبارات مثل «مورد أخشاب دبي» مع التقييمات والصور.', ru: 'Появиться на Картах по запросу «timber supplier Dubai» с отзывами и фото.' } },
+  { icon: 'globe', h: { en: 'LinkedIn and content', ar: 'لينكدإن والمحتوى', ru: 'LinkedIn и контент' }, p: { en: 'A company page and monthly articles that buyers and AI assistants can quote.', ar: 'صفحة للشركة ومقالات شهرية يمكن للمشترين ومساعدي الذكاء الاصطناعي الاستشهاد بها.', ru: 'Страница компании и ежемесячные статьи, которые цитируют покупатели и ИИ-ассистенты.' } },
+  { icon: 'doc', h: { en: 'Document centre', ar: 'مركز المستندات', ru: 'Центр документов' }, p: { en: 'Certificates, test reports and shipment documents in one place.', ar: 'الشهادات وتقارير الاختبار ومستندات الشحن في مكان واحد.', ru: 'Сертификаты, протоколы испытаний и документы на партии в одном месте.' } },
+];
+---
+<Base lang={lang} path="phase-2" title={C.title} description={C.desc} noindex>
+  <section class="page-hero"><div class="wrap"><span class="eyebrow">{tr(UI.footer.demo, lang)}</span><h1>{t(C.title)}</h1><p class="lead">{t(C.sub)}</p></div></section>
+  <section class="section tight">
+    <div class="wrap split" style="align-items:start">
+      <div class="pillar"><span class="num">01</span><h2 style="font-size:1.5rem">{t(C.p1)}</h2><ul>{P1.map((x) => <li>{t(x)}</li>)}</ul></div>
+      <div>
+        <h2 style="font-size:1.5rem">{t(C.p2)}</h2>
+        <div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
+          {P2.map((x) => <div class="card card-pad"><Icon name={x.icon} /><h3 style="margin:10px 0 4px;font-size:1.05rem">{t(x.h)}</h3><p class="muted small" style="margin:0">{t(x.p)}</p></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
