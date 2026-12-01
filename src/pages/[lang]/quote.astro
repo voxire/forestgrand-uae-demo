@@ -1,0 +1,262 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, GCC_CITIES, UAE, type Lang } from '../../data/site';
+import { PRODUCTS } from '../../data/products';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+
+const C = {
+  title: { en: 'Your quote request', ar: 'طلب عرض السعر', ru: 'Ваш запрос' },
+  desc: { en: 'Build a timber quote for delivery to the UAE or GCC and send it on WhatsApp or by email.', ar: 'جهّز طلب عرض سعر للأخشاب مع التوصيل إلى الإمارات أو الخليج وأرسله عبر واتساب أو البريد الإلكتروني.', ru: 'Соберите запрос на древесину с доставкой в ОАЭ или страны Залива и отправьте в WhatsApp или по почте.' },
+  h1: { en: 'Your quote request', ar: 'طلب عرض السعر', ru: 'Ваш запрос' },
+  sub: { en: 'Tell us what you need and where. A salesperson replies with sizes, availability and a commercial offer, usually within 24 hours. No prices are shown online.', ar: 'أخبرونا بما تحتاجونه وإلى أين. يرد مندوب المبيعات بالمقاسات والتوفر وعرض تجاري خلال 24 ساعة عادةً. لا تُعرض الأسعار على الموقع.', ru: 'Укажите, что и куда нужно. Менеджер ответит по размерам, наличию и цене, обычно в течение 24 часов. Цены на сайте не публикуются.' },
+  items: { en: 'Products', ar: 'المنتجات', ru: 'Продукция' },
+  empty: { en: 'Your quote is empty. Add products from the catalogue or let the Timber Advisor suggest them.', ar: 'طلبك فارغ. أضف منتجات من الكتالوج أو دع مستشار الأخشاب يقترحها.', ru: 'Запрос пуст. Добавьте позиции из каталога или попросите помощника подобрать.' },
+  remove: { en: 'Remove', ar: 'إزالة', ru: 'Удалить' },
+  note: { en: 'Sizes or notes (optional)', ar: 'المقاسات أو ملاحظات (اختياري)', ru: 'Размеры или примечание' },
+  total: { en: 'Total volume', ar: 'إجمالي الحجم', ru: 'Общий объём' },
+  calcH: { en: 'Volume calculator', ar: 'حاسبة الحجم', ru: 'Калькулятор объёма' },
+  calcP: { en: 'Enter board size and number of pieces to get cubic metres.', ar: 'أدخل مقاس اللوح وعدد القطع لحساب المتر المكعب.', ru: 'Введите размер доски и количество штук, чтобы получить кубометры.' },
+  th: { en: 'Thickness, mm', ar: 'السماكة، مم', ru: 'Толщина, мм' },
+  wd: { en: 'Width, mm', ar: 'العرض، مم', ru: 'Ширина, мм' },
+  ln: { en: 'Length, mm', ar: 'الطول، مم', ru: 'Длина, мм' },
+  pcs: { en: 'Pieces', ar: 'عدد القطع', ru: 'Штук' },
+  calcAdd: { en: 'Use for product', ar: 'استخدم للمنتج', ru: 'Применить к позиции' },
+  perPiece: { en: 'per piece', ar: 'للقطعة', ru: 'за штуку' },
+  container: { en: '≈ share of one 40 ft container at 44 m³', ar: '≈ نسبة من حاوية 40 قدماً بسعة 44 م³', ru: '≈ доля 40-футового контейнера при 44 м³' },
+  delivery: { en: 'Delivery', ar: 'التوصيل', ru: 'Доставка' },
+  city: { en: 'Delivery city', ar: 'مدينة التسليم', ru: 'Город доставки' },
+  port: { en: 'Port', ar: 'الميناء', ru: 'Порт' },
+  portAny: { en: 'Not sure / you advise', ar: 'غير متأكد / اقترحوا لي', ru: 'Не знаю / посоветуйте' },
+  inc: { en: 'Delivery terms', ar: 'شروط التسليم', ru: 'Условия поставки' },
+  timing: { en: 'When do you need it?', ar: 'متى تحتاجونها؟', ru: 'Когда нужно?' },
+  timingOpts: [
+    { en: 'As soon as possible', ar: 'في أقرب وقت', ru: 'Как можно скорее' },
+    { en: 'Within 1–2 months', ar: 'خلال شهر إلى شهرين', ru: 'В течение 1–2 месяцев' },
+    { en: 'Within 3–6 months', ar: 'خلال 3 إلى 6 أشهر', ru: 'Через 3–6 месяцев' },
+    { en: 'Planning / budgeting', ar: 'مرحلة التخطيط والميزانية', ru: 'Планирование бюджета' },
+  ],
+  you: { en: 'About you', ar: 'معلوماتكم', ru: 'О вас' },
+  buyer: { en: 'You are', ar: 'أنتم', ru: 'Вы' },
+  buyers: [
+    { k: 'contractor', en: 'Contractor or developer', ar: 'مقاول أو مطوّر', ru: 'Подрядчик или девелопер' },
+    { k: 'fitout', en: 'Fit-out or joinery firm', ar: 'شركة تشطيبات أو نجارة', ru: 'Отделка или столярное производство' },
+    { k: 'trader', en: 'Trader or distributor', ar: 'تاجر أو موزّع', ru: 'Трейдер или дистрибьютор' },
+    { k: 'factory', en: 'Factory (panels, doors, furniture)', ar: 'مصنع (ألواح، أبواب، أثاث)', ru: 'Фабрика (панели, двери, мебель)' },
+    { k: 'designer', en: 'Architect or interior designer', ar: 'مهندس معماري أو مصمم داخلي', ru: 'Архитектор или дизайнер' },
+    { k: 'home', en: 'Homeowner', ar: 'صاحب منزل', ru: 'Частный заказчик' },
+  ],
+  name: { en: 'Your name', ar: 'الاسم', ru: 'Имя' },
+  company: { en: 'Company (optional)', ar: 'الشركة (اختياري)', ru: 'Компания (необязательно)' },
+  phone: { en: 'Mobile / WhatsApp', ar: 'الجوال / واتساب', ru: 'Телефон / WhatsApp' },
+  email: { en: 'Email', ar: 'البريد الإلكتروني', ru: 'Эл. почта' },
+  pref: { en: 'Preferred contact', ar: 'وسيلة التواصل المفضلة', ru: 'Как связаться' },
+  prefs: [
+    { k: 'whatsapp', en: 'WhatsApp', ar: 'واتساب', ru: 'WhatsApp' },
+    { k: 'call', en: 'Phone call', ar: 'اتصال هاتفي', ru: 'Звонок' },
+    { k: 'email', en: 'Email', ar: 'البريد الإلكتروني', ru: 'Почта' },
+  ],
+  msg: { en: 'Project details (optional)', ar: 'تفاصيل المشروع (اختياري)', ru: 'О проекте (необязательно)' },
+  sendWa: { en: 'Send on WhatsApp', ar: 'إرسال عبر واتساب', ru: 'Отправить в WhatsApp' },
+  sendMail: { en: 'Send by email', ar: 'إرسال بالبريد', ru: 'Отправить по почте' },
+  privacy: { en: 'Demo: nothing is sent automatically. WhatsApp or your email app opens with the message ready, and a copy appears in the sales inbox preview on this device.', ar: 'نسخة تجريبية: لا يُرسل أي شيء تلقائياً. يفتح واتساب أو تطبيق البريد والرسالة جاهزة، وتظهر نسخة في معاينة صندوق المبيعات على هذا الجهاز.', ru: 'Демо: ничего не отправляется автоматически. Откроется WhatsApp или почта с готовым сообщением, копия появится во «Входящих отдела продаж» на этом устройстве.' },
+  sentH: { en: 'Your request is ready', ar: 'طلبكم جاهز', ru: 'Запрос готов' },
+  sentP: { en: 'This is exactly what the Forest Grand sales team receives:', ar: 'هذا بالضبط ما يصل إلى فريق مبيعات فورست غراند:', ru: 'Вот что получает отдел продаж Forest Grand:' },
+  openInbox: { en: 'Open the sales inbox preview', ar: 'افتح معاينة صندوق المبيعات', ru: 'Открыть входящие отдела продаж' },
+  need: { en: 'Please add at least one product and your name and phone.', ar: 'يرجى إضافة منتج واحد على الأقل مع الاسم ورقم الهاتف.', ru: 'Добавьте хотя бы одну позицию, имя и телефон.' },
+  waTitle: { en: 'Quote request: Forest Grand Middle East', ar: 'طلب عرض سعر: فورست غراند الشرق الأوسط', ru: 'Запрос КП: Forest Grand Middle East' },
+  lblItems: { en: 'Products', ar: 'المنتجات', ru: 'Позиции' },
+  lblDelivery: { en: 'Delivery', ar: 'التسليم', ru: 'Доставка' },
+  lblBuyer: { en: 'Buyer', ar: 'المشتري', ru: 'Покупатель' },
+  lblContact: { en: 'Contact', ar: 'التواصل', ru: 'Контакт' },
+  lblWhen: { en: 'Needed', ar: 'موعد الحاجة', ru: 'Срок' },
+};
+const clientQ = {
+  remove: t(C.remove), note: t(C.note), empty: t(C.empty), total: t(C.total), need: t(C.need),
+  waTitle: t(C.waTitle), lblItems: t(C.lblItems), lblDelivery: t(C.lblDelivery), lblBuyer: t(C.lblBuyer), lblContact: t(C.lblContact), lblWhen: t(C.lblWhen),
+  perPiece: t(C.perPiece), m3: lang === 'ar' ? 'م³' : lang === 'ru' ? 'м³' : 'm³', mail: UAE.emailHref,
+};
+---
+<Base lang={lang} path="quote" title={C.title} description={C.desc} embedProducts>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>{t(C.h1)}</h1>
+      <p class="lead">{t(C.sub)}</p>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="split" style="align-items:start">
+        <div>
+          <h2 style="font-size:1.4rem">{t(C.items)}</h2>
+          <div data-cart></div>
+          <div class="row" style="justify-content:space-between;margin-top:14px">
+            <a class="btn btn-ghost btn-sm" href={href(lang, 'products')}><Icon name="plus" class="icon-sm" /> {tr(UI.cta.allProducts, lang)}</a>
+            <a class="btn btn-ghost btn-sm" href={href(lang, 'advisor')}><Icon name="spark" class="icon-sm" /> {tr(UI.cta.advisor, lang)}</a>
+          </div>
+
+          <div class="calc" style="margin-top:28px" id="calculator">
+            <div class="row" style="gap:10px"><Icon name="ruler" /><h3 style="margin:0">{t(C.calcH)}</h3></div>
+            <p class="muted small" style="margin-top:6px">{t(C.calcP)}</p>
+            <div class="form-grid two" style="grid-template-columns:1fr 1fr">
+              <div class="field"><label for="ct">{t(C.th)}</label><input class="input" id="ct" type="number" inputmode="decimal" value="28" /></div>
+              <div class="field"><label for="cw">{t(C.wd)}</label><input class="input" id="cw" type="number" inputmode="decimal" value="140" /></div>
+              <div class="field"><label for="cl">{t(C.ln)}</label><input class="input" id="cl" type="number" inputmode="decimal" value="4000" /></div>
+              <div class="field"><label for="cp">{t(C.pcs)}</label><input class="input" id="cp" type="number" inputmode="numeric" value="500" /></div>
+            </div>
+            <div class="row" style="justify-content:space-between;margin-top:14px">
+              <div><div class="out" dir="ltr" data-calc-out>0 m³</div><div class="faint small" data-calc-sub></div></div>
+              <div class="row">
+                <select class="select" data-calc-target style="min-width:180px;max-width:100%"></select>
+                <button class="btn btn-primary btn-sm" type="button" data-calc-apply>{t(C.calcAdd)}</button>
+              </div>
+            </div>
+            <p class="faint small" style="margin:10px 0 0" data-calc-container></p>
+          </div>
+        </div>
+
+        <form class="summary" data-quote-form novalidate>
+          <h2 style="font-size:1.4rem">{t(C.delivery)}</h2>
+          <div class="form-grid">
+            <div class="field"><label for="city">{t(C.city)}</label>
+              <select class="select" id="city" name="city">
+                {GCC_CITIES.map((g) => <optgroup label={tr(g.country, lang)}>{g.cities.map((c) => <option value={`${tr(c, lang)}, ${tr(g.country, lang)}`}>{tr(c, lang)}</option>)}</optgroup>)}
+              </select>
+            </div>
+            <div class="form-grid two">
+              <div class="field"><label for="port">{t(C.port)}</label>
+                <select class="select" id="port" name="port">
+                  <option>{lang === 'ar' ? 'ميناء جبل علي' : lang === 'ru' ? 'Джебель-Али' : 'Jebel Ali'}</option>
+                  <option>{lang === 'ar' ? 'ميناء خليفة' : lang === 'ru' ? 'Порт Халифа' : 'Khalifa Port'}</option>
+                  <option>{t(C.portAny)}</option>
+                </select>
+              </div>
+              <div class="field"><label for="inc">{t(C.inc)}</label>
+                <select class="select" id="inc" name="incoterm"><option>CIF</option><option>CFR</option><option>FCA</option><option>{t(C.portAny)}</option></select>
+              </div>
+            </div>
+            <div class="field"><label for="when">{t(C.timing)}</label>
+              <select class="select" id="when" name="timing">{C.timingOpts.map((o) => <option>{t(o)}</option>)}</select>
+            </div>
+          </div>
+          <hr class="hr" />
+          <h2 style="font-size:1.4rem">{t(C.you)}</h2>
+          <div class="form-grid">
+            <div class="field"><label>{t(C.buyer)}</label>
+              <div class="radio-row">{C.buyers.map((b, i) => <label><input type="radio" name="buyer" value={t(b)} checked={i === 0} /> {t(b)}</label>)}</div>
+            </div>
+            <div class="form-grid two">
+              <div class="field"><label for="nm">{t(C.name)}</label><input class="input" id="nm" name="name" autocomplete="name" required /></div>
+              <div class="field"><label for="co">{t(C.company)}</label><input class="input" id="co" name="company" autocomplete="organization" /></div>
+              <div class="field"><label for="ph">{t(C.phone)}</label><input class="input" id="ph" name="phone" type="tel" autocomplete="tel" placeholder="+971" dir="ltr" required /></div>
+              <div class="field"><label for="em">{t(C.email)}</label><input class="input" id="em" name="email" type="email" autocomplete="email" dir="ltr" /></div>
+            </div>
+            <div class="field"><label>{t(C.pref)}</label>
+              <div class="radio-row">{C.prefs.map((b, i) => <label><input type="radio" name="pref" value={t(b)} checked={i === 0} /> {t(b)}</label>)}</div>
+            </div>
+            <div class="field"><label for="msg">{t(C.msg)}</label><textarea class="textarea" id="msg" name="message"></textarea></div>
+          </div>
+          <p class="notice small" data-error hidden style="border-color:var(--danger)">{t(C.need)}</p>
+          <div class="row" style="margin-top:16px">
+            <button class="btn btn-wa" type="submit" data-send="wa"><Icon name="whatsapp" class="icon-sm" /> {t(C.sendWa)}</button>
+            <button class="btn btn-ghost" type="submit" data-send="mail"><Icon name="mail" class="icon-sm" /> {t(C.sendMail)}</button>
+          </div>
+          <p class="faint small" style="margin-top:12px">{t(C.privacy)}</p>
+        </form>
+      </div>
+
+      <div class="card card-pad" data-sent hidden style="margin-top:28px;border-color:var(--accent)">
+        <h2 style="font-size:1.4rem"><Icon name="check" /> {t(C.sentH)}</h2>
+        <p class="muted">{t(C.sentP)}</p>
+        <pre data-sent-text style="white-space:pre-wrap;background:var(--bg-2);padding:16px;border-radius:10px;font-family:inherit;font-size:.92rem;border:1px solid var(--line)"></pre>
+        <a class="btn btn-primary" href={href(lang, 'inbox')}><Icon name="inbox" class="icon-sm" /> {t(C.openInbox)}</a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline type="application/json" id="fg-q" slot="scripts" set:html={JSON.stringify(clientQ)} />
+  <script is:inline slot="scripts">
+    (function () {
+      var Q = JSON.parse(document.getElementById('fg-q').textContent);
+      var P = FG.products(); var bySlug = {}; P.forEach(function (p) { bySlug[p.slug] = p; });
+      var box = document.querySelector('[data-cart]');
+      function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+      function render() {
+        var items = FG.cart.all();
+        if (!items.length) { box.innerHTML = '<div class="empty">' + esc(Q.empty) + '</div>'; fillTarget(); return; }
+        var total = 0;
+        box.innerHTML = items.map(function (i) {
+          var p = bySlug[i.slug] || { name: i.slug, img: '', spec: '' }; total += Number(i.qty) || 0;
+          return '<div class="cart-item"><img src="' + esc(p.img) + '" alt=""><div><b>' + esc(p.name) + '</b><div class="faint small" dir="ltr" style="text-align:start">' + esc(p.spec || p.sp) + '</div>' +
+            '<div class="ctrl"><div class="qty"><button type="button" data-d="-1" data-s="' + i.slug + '">−</button><input type="number" min="0" step="1" value="' + esc(i.qty) + '" data-q="' + i.slug + '" aria-label="m3"><button type="button" data-d="1" data-s="' + i.slug + '">+</button></div><span class="muted small">' + Q.m3 + '</span>' +
+            '<button class="rm" type="button" data-rm="' + i.slug + '">' + esc(Q.remove) + '</button></div>' +
+            '<input class="input" style="margin-top:8px;min-height:40px;padding:9px 12px" placeholder="' + esc(Q.note) + '" value="' + esc(i.note || '') + '" data-note="' + i.slug + '"></div></div>';
+        }).join('') + '<div class="row" style="justify-content:space-between;padding-top:14px"><span class="muted">' + esc(Q.total) + '</span><b dir="ltr">' + total + ' ' + Q.m3 + '</b></div>';
+        fillTarget();
+      }
+      function fillTarget() {
+        var sel = document.querySelector('[data-calc-target]'); var items = FG.cart.all();
+        sel.innerHTML = items.length ? items.map(function (i) { return '<option value="' + i.slug + '">' + esc((bySlug[i.slug] || {}).name || i.slug) + '</option>'; }).join('') : P.filter(function (p) { return !p.onRequest; }).map(function (p) { return '<option value="' + p.slug + '">' + esc(p.name) + '</option>'; }).join('');
+      }
+      box.addEventListener('click', function (e) {
+        var d = e.target.closest('[data-d]'); if (d) { var s = d.getAttribute('data-s'); var it = FG.cart.all().find(function (x) { return x.slug === s; }); FG.cart.setQty(s, Math.max(0, Number(it.qty) + Number(d.getAttribute('data-d')))); render(); }
+        var r = e.target.closest('[data-rm]'); if (r) { FG.cart.remove(r.getAttribute('data-rm')); render(); }
+      });
+      box.addEventListener('change', function (e) {
+        if (e.target.matches('[data-q]')) { FG.cart.setQty(e.target.getAttribute('data-q'), e.target.value); render(); }
+        if (e.target.matches('[data-note]')) { var it = FG.cart.all(); it.forEach(function (x) { if (x.slug === e.target.getAttribute('data-note')) x.note = e.target.value; }); FG.cart.save(it); }
+      });
+
+      // calculator
+      var calcVal = 0;
+      function calc() {
+        var g = function (id) { return Number(document.getElementById(id).value) || 0; };
+        var piece = g('ct') * g('cw') * g('cl') / 1e9; calcVal = Math.round(piece * g('cp') * 100) / 100;
+        document.querySelector('[data-calc-out]').textContent = calcVal + ' ' + Q.m3;
+        document.querySelector('[data-calc-sub]').textContent = (Math.round(piece * 10000) / 10000) + ' ' + Q.m3 + ' ' + Q.perPiece;
+        document.querySelector('[data-calc-container]').textContent = calcVal ? '≈ ' + Math.round(calcVal / 44 * 100) + '% · 44 ' + Q.m3 : '';
+      }
+      ['ct', 'cw', 'cl', 'cp'].forEach(function (id) { document.getElementById(id).addEventListener('input', calc); });
+      document.querySelector('[data-calc-apply]').addEventListener('click', function () {
+        var slug = document.querySelector('[data-calc-target]').value; if (!slug || !calcVal) return;
+        var items = FG.cart.all(); var ex = items.find(function (x) { return x.slug === slug; });
+        var note = document.getElementById('ct').value + '×' + document.getElementById('cw').value + '×' + document.getElementById('cl').value + ' mm × ' + document.getElementById('cp').value + ' pcs';
+        if (ex) { ex.qty = Math.ceil(calcVal); ex.note = note; FG.cart.save(items); } else FG.cart.add(slug, Math.ceil(calcVal), note, 'calculator');
+        render();
+      });
+      calc(); render();
+      document.addEventListener('fg:cart', function () {});
+
+      // submit
+      var form = document.querySelector('[data-quote-form]'); var via = 'wa';
+      form.querySelectorAll('[data-send]').forEach(function (b) { b.addEventListener('click', function () { via = b.getAttribute('data-send'); }); });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = new FormData(form); var items = FG.cart.all().filter(function (i) { return Number(i.qty) > 0; });
+        var err = document.querySelector('[data-error]');
+        if (!items.length || !f.get('name') || !f.get('phone')) { err.hidden = false; return; }
+        err.hidden = true;
+        var total = items.reduce(function (a, i) { return a + Number(i.qty); }, 0);
+        var lines = items.map(function (i) { var p = bySlug[i.slug] || {}; return '• ' + (p.name || i.slug) + ': ' + i.qty + ' ' + Q.m3 + (i.note ? ' (' + i.note + ')' : ''); });
+        var text = Q.waTitle + '\n\n' + Q.lblItems + ':\n' + lines.join('\n') + '\n= ' + total + ' ' + Q.m3 +
+          '\n\n' + Q.lblDelivery + ': ' + f.get('city') + ' · ' + f.get('port') + ' · ' + f.get('incoterm') +
+          '\n' + Q.lblWhen + ': ' + f.get('timing') +
+          '\n' + Q.lblBuyer + ': ' + f.get('buyer') + (f.get('company') ? ' · ' + f.get('company') : '') +
+          '\n' + Q.lblContact + ': ' + f.get('name') + ' · ' + f.get('phone') + (f.get('email') ? ' · ' + f.get('email') : '') + ' · ' + f.get('pref') +
+          (f.get('message') ? '\n\n' + f.get('message') : '');
+        FG.saveRequest({ source: 'quote', via: via, items: items.map(function (i) { return { slug: i.slug, name: (bySlug[i.slug] || {}).name, qty: Number(i.qty), note: i.note || '', source: i.source }; }), total: total,
+          city: f.get('city'), port: f.get('port'), incoterm: f.get('incoterm'), timing: f.get('timing'), buyer: f.get('buyer'), company: f.get('company'), name: f.get('name'), phone: f.get('phone'), email: f.get('email'), pref: f.get('pref'), message: f.get('message'), text: text });
+        document.querySelector('[data-sent]').hidden = false;
+        document.querySelector('[data-sent-text]').textContent = text;
+        document.querySelector('[data-sent]').scrollIntoView({ behavior: 'smooth' });
+        var url = via === 'wa' ? FG.waLink(text) : 'mailto:' + Q.mail + '?subject=' + encodeURIComponent(Q.waTitle) + '&body=' + encodeURIComponent(text);
+        window.open(url, '_blank');
+      });
+    })();
+  </script>
+</Base>
