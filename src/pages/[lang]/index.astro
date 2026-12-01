@@ -1,0 +1,207 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { LANGS, SITE_IMG, STOCK, ILLUSTRATIVE, type Lang } from '../../data/site';
+import { CATS, SPECIES, bySlug } from '../../data/products';
+import { UI, tr, href } from '../../i18n/ui';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = (o: { en: string; ar: string; ru: string }) => tr(o, lang);
+
+const C = {
+  title: { en: 'Timber from our own forests, delivered to the Gulf', ar: 'أخشاب من غاباتنا مباشرة إلى الخليج', ru: 'Древесина из собственных лесов с доставкой в страны Залива' },
+  desc: {
+    en: 'Forest Grand Middle East: hardwood and softwood timber, decking, flooring, cladding and veneer from our own forests and mills, shipped to Jebel Ali, Khalifa Port and across the GCC.',
+    ar: 'فورست غراند الشرق الأوسط: أخشاب صلبة وليّنة وأرضيات خارجية وداخلية وتكسيات وقشرة طبيعية من غاباتنا ومصانعنا، تُشحن إلى جبل علي وميناء خليفة وجميع دول الخليج.',
+    ru: 'Forest Grand Middle East: лиственные и хвойные пиломатериалы, террасная и половая доска, фасадные профили и шпон из собственных лесов с доставкой в Джебель-Али, порт Халифа и страны Залива.',
+  },
+  h1: { en: 'From our forest to your site.', ar: 'من غاباتنا إلى موقع مشروعكم.', ru: 'Из нашего леса на ваш объект.' },
+  sub: {
+    en: 'Hardwood and softwood timber from our own forests and mills in the Russian Far East, delivered to Jebel Ali, Khalifa Port and across the GCC.',
+    ar: 'أخشاب صلبة وليّنة من غاباتنا ومصانعنا في الشرق الأقصى الروسي، تصل إلى ميناء جبل علي وميناء خليفة وجميع دول الخليج.',
+    ru: 'Лиственные и хвойные пиломатериалы из собственных лесов и цехов на Дальнем Востоке России с доставкой в Джебель-Али, порт Халифа и по всему Заливу.',
+  },
+  stats: [
+    { n: '500000', s: '+', l: { en: 'hectares of leased forest', ar: 'هكتار من الغابات المستأجرة', ru: 'га леса в аренде' } },
+    { n: '300000', s: '', l: { en: 'm³ harvested every year', ar: 'م³ حصاد سنوي', ru: 'м³ заготовки в год' } },
+    { n: '120000', s: '+', l: { en: 'm³ of lumber, veneer and pellets a year', ar: 'م³ سنوياً من الأخشاب والقشرة والكريات', ru: 'м³ пиломатериалов, шпона и пеллет в год' } },
+    { n: '40', s: '', l: { en: 'drying kilns at our mill', ar: 'فرن تجفيف في مصنعنا', ru: 'сушильных камер на заводе' } },
+  ],
+  introH: { en: 'A full-cycle timber company', ar: 'شركة أخشاب متكاملة', ru: 'Лесопромышленная компания полного цикла' },
+  introP: {
+    en: 'Since 2018 Forest Grand has harvested, sawn, dried, graded and shipped its own timber from Primorsky Krai. Nine forest plots on 49-year leases, a 19 ha mill and our own rail and customs team mean one accountable partner from the tree to your port.',
+    ar: 'منذ 2018 تحصد فورست غراند أخشابها وتنشرها وتجففها وتفرزها وتشحنها بنفسها من إقليم بريمورسكي. تسع قطع غابات بعقود 49 عاماً ومصنع على 19 هكتاراً وفريق خاص بنا للسكك والجمارك يعني شريكاً واحداً مسؤولاً من الشجرة حتى مينائكم.',
+    ru: 'С 2018 года Forest Grand сам заготавливает, пилит, сушит, сортирует и отгружает древесину из Приморья. Девять участков в аренде на 49 лет, завод на 19 га, своя ж/д и таможня: один ответственный партнёр от дерева до вашего порта.',
+  },
+  productsH: { en: 'Products', ar: 'المنتجات', ru: 'Продукция' },
+  catDesc: {
+    exterior: { en: 'Larch decking, planken, rhombus, log siding', ar: 'أرضيات لاركس، بلانكن، بروفايل معيّني، تكسية جذوع', ru: 'Лиственница, планкен, ромб, блок-хаус' },
+    interior: { en: 'Flooring boards, wall paneling, bench wood', ar: 'ألواح أرضيات، ألواح جدران، خشب مقاعد', ru: 'Половая доска, вагонка, полок' },
+    boards: { en: 'Oak, ash, elm, maple, birch, larch, spruce', ar: 'بلوط، مُرّان، دردار، قيقب، بتولا، لاركس، تنوب', ru: 'Дуб, ясень, вяз, клён, берёза, лиственница, ель' },
+    veneer: { en: 'Rotary-cut oak, ash and elm veneer', ar: 'قشرة بلوط ومُرّان ودردار', ru: 'Лущёный шпон дуба, ясеня, вяза' },
+  },
+  originH: { en: 'Forest, mill, port', ar: 'الغابة، المصنع، الميناء', ru: 'Лес, завод, порт' },
+  origin: [
+    { img: '/img/deck/forest.webp', h: { en: 'Our forests', ar: 'غاباتنا', ru: 'Наши леса' }, p: { en: '9 plots, 500,000+ ha on 49-year leases', ar: '9 قطع، أكثر من 500,000 هكتار لمدة 49 عاماً', ru: '9 участков, 500 000+ га на 49 лет' } },
+    { img: SITE_IMG.krafter, h: { en: 'Sawing', ar: 'النشر', ru: 'Распил' }, p: { en: 'Krafter and ARTIGLIO lines, ±0.5 mm', ar: 'خطا Krafter وARTIGLIO بدقة ±0.5 مم', ru: 'Линии Krafter и ARTIGLIO, ±0,5 мм' } },
+    { img: SITE_IMG.kilns, h: { en: 'Drying', ar: 'التجفيف', ru: 'Сушка' }, p: { en: '40 kilns, 8–16% moisture by species', ar: '40 فرناً، رطوبة 8–16% حسب النوع', ru: '40 камер, влажность 8–16% по породам' } },
+    { img: '/img/deck/rail-wagons.webp', h: { en: 'Shipping', ar: 'الشحن', ru: 'Отгрузка' }, p: { en: 'Own rail, customs; FCA, CFR, CIF', ar: 'سكك وجمارك خاصة؛ FCA وCFR وCIF', ru: 'Своя ж/д и таможня; FCA, CFR, CIF' } },
+  ],
+  gulfH: { en: 'For villas, hotels and fit-out across the Gulf.', ar: 'للفلل والفنادق والتشطيبات في أنحاء الخليج.', ru: 'Для вилл, отелей и отделки по всему Заливу.' },
+  gulfP: { en: 'Decks that face the sun, floors for air-conditioned interiors, joinery for majlis and lobbies.', ar: 'أرضيات خارجية تواجه الشمس، وأرضيات للمساحات المكيّفة، ونجارة للمجالس وردهات الفنادق.', ru: 'Террасы под солнцем, полы для интерьеров с кондиционером, столярка для маджлисов и лобби.' },
+  apps: [
+    { img: STOCK.poolCabana, h: { en: 'Decks and pool surrounds', ar: 'التراسات ومحيط المسابح', ru: 'Террасы и бассейны' }, p: { en: 'Larch decking, thermowood', ar: 'أرضيات اللاركس والخشب المعالج حرارياً', ru: 'Лиственница, термодревесина' } },
+    { img: STOCK.dining, h: { en: 'Interiors and joinery', ar: 'التصميم الداخلي والنجارة', ru: 'Интерьеры и столярка' }, p: { en: 'Oak, ash, elm, flooring boards', ar: 'بلوط ومُرّان ودردار وألواح أرضيات', ru: 'Дуб, ясень, вяз, половая доска' } },
+    { img: STOCK.facade, h: { en: 'Facades and cladding', ar: 'الواجهات والتكسيات', ru: 'Фасады и облицовка' }, p: { en: 'Planken, rhombus, log siding', ar: 'بلانكن، بروفايل معيّني، تكسية جذوع', ru: 'Планкен, ромб, блок-хаус' } },
+  ],
+  advH: { en: 'Not sure which wood?', ar: 'لست متأكداً من نوع الخشب؟', ru: 'Не знаете, какая древесина нужна?' },
+  advP: { en: 'Our Timber Advisor asks about your project and climate, recommends products from our catalogue and prepares your quote, in English, Arabic or Russian.', ar: 'يسألك مستشار الأخشاب عن مشروعك والمناخ، ويقترح منتجات من كتالوجنا ويجهّز طلب عرض السعر، بالعربية أو الإنجليزية أو الروسية.', ru: 'Помощник спросит о проекте и климате, подберёт продукцию из каталога и подготовит запрос на русском, английском или арабском.' },
+  chatQ: { en: 'Decking for a villa pool in Dubai, full sun.', ar: 'أرضيات لمسبح فيلا في دبي، شمس مباشرة.', ru: 'Терраса у бассейна виллы в Дубае, открытое солнце.' },
+  chatA: { en: 'Start with our larch decking board, 28 × 140 mm. It is dense and resinous, so it handles moisture well. Plan a UV oil to keep the colour.', ar: 'ابدأ بلوح أرضيات اللاركس 28 × 140 مم. كثيف وراتنجي فيتحمل الرطوبة جيداً. خطّط لزيت واقٍ من الأشعة للحفاظ على اللون.', ru: 'Начните с террасной доски из лиственницы 28 × 140 мм: плотная, смолистая, хорошо переносит влагу. Для цвета нужно УФ-масло.' },
+  delH: { en: 'Delivered to the Gulf', ar: 'التوصيل إلى الخليج', ru: 'Доставка в Залив' },
+  del: [
+    [{ en: 'Ports', ar: 'الموانئ', ru: 'Порты' }, { en: 'Jebel Ali, Khalifa Port and all GCC ports', ar: 'جبل علي وميناء خليفة وجميع موانئ الخليج', ru: 'Джебель-Али, Халифа и все порты Залива' }],
+    [{ en: 'Terms', ar: 'الشروط', ru: 'Условия' }, { en: 'FCA, CFR or CIF', ar: 'FCA أو CFR أو CIF', ru: 'FCA, CFR или CIF' }],
+    [{ en: 'Wholesale', ar: 'الجملة', ru: 'Опт' }, { en: 'From 40 m³, custom sizes on request', ar: 'من 40 م³، ومقاسات خاصة عند الطلب', ru: 'От 40 м³, размеры под заказ' }],
+    [{ en: 'Offer', ar: 'العرض', ru: 'Предложение' }, { en: 'Commercial offer within 24 hours', ar: 'عرض تجاري خلال 24 ساعة', ru: 'КП в течение 24 часов' }],
+  ],
+};
+const cats: { k: 'exterior' | 'interior' | 'boards' | 'veneer'; img: string }[] = [
+  { k: 'exterior', img: '/img/cat/decking-larch.webp' },
+  { k: 'interior', img: '/img/cat/larch-flooring.webp' },
+  { k: 'boards', img: '/img/deck/oak-1.webp' },
+  { k: 'veneer', img: '/img/deck/oak-veneer-real.webp' },
+];
+const larch = bySlug('decking-board-larch');
+const speciesLine = (['oak', 'ash', 'elm', 'larch', 'spruce', 'birch', 'maple', 'linden'] as const).map((k) => tr(SPECIES[k].name, lang));
+---
+<Base lang={lang} hero title={C.title} description={C.desc} jsonld={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Forest Grand Middle East', inLanguage: ['en', 'ar', 'ru'] }]}>
+  <section class="hero">
+    <div class="hero-media"><img src={STOCK.heroPool} alt="" fetchpriority="high" /></div>
+    <div class="wrap">
+      <h1>{t(C.h1)}</h1>
+      <p>{t(C.sub)}</p>
+      <div class="row">
+        <a class="btn btn-light" href={href(lang, 'products')}>{tr(UI.cta.catalogue, lang)}</a>
+        <a class="btn btn-light" data-wa href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.whatsapp, lang)}</a>
+      </div>
+    </div>
+    <span class="credit">{tr(ILLUSTRATIVE, lang)}</span>
+    <div class="plank-stop hero-stop" data-plank-stop data-rot="-7"></div>
+  </section>
+
+  <section class="wood">
+    <div class="wrap">
+      <div class="stats" style="padding-block:clamp(22px,3vw,34px)">
+        {C.stats.map((s) => <div class="stat"><b dir="ltr" data-count-to={s.n} data-suffix={s.s}>{Number(s.n).toLocaleString('en-US')}{s.s}</b><span>{t(s.l)}</span></div>)}
+      </div>
+    </div>
+    <div class="marquee" data-marquee aria-hidden="true">
+      <div class="marquee-track">{speciesLine.map((n) => <span>{n}</span>)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split narrow">
+      <div class="reveal">
+        <div class="plank-stop" data-plank-stop data-rot="0" style="width:110px;margin-bottom:34px"></div>
+        <span class="label">Forest Grand</span>
+        <h2>{t(C.introH)}</h2>
+        <p class="lead">{t(C.introP)}</p>
+        <a class="link" href={href(lang, 'origin')}>{tr(UI.nav.origin, lang)} <Icon name="arrow" class="icon-sm flip" /></a>
+      </div>
+      <div class="media ratio-169 reveal"><img data-parallax="0.08" src="/img/deck/oak-2.webp" alt="Forest Grand oak boards" loading="lazy" style="object-position:center 40%" /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head-row">
+        <h2>{t(C.productsH)}</h2>
+        <a class="link" href={href(lang, 'products')}>{tr(UI.cta.allProducts, lang)} <Icon name="arrow" class="icon-sm flip" /></a>
+      </div>
+      <div class="plank-stop" data-plank-stop data-rot="0" style="width:100%;margin:-8px 0 28px"></div>
+      <div class="grid cat-grid" data-stagger>
+        {cats.map((c) => (
+          <a class="cat-tile" href={`${href(lang, 'products')}?cat=${c.k}`}>
+            <div class="media"><img src={c.img} alt="" loading="lazy" /></div>
+            <h3>{tr(CATS[c.k], lang)}</h3>
+            <p>{t(C.catDesc[c.k])}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt hscroll" data-hscroll>
+    <div class="wrap">
+      <div class="head-row">
+        <h2>{t(C.originH)}</h2>
+        <a class="link" href={href(lang, 'origin')}>{tr(UI.cta.learnMore, lang)} <Icon name="arrow" class="icon-sm flip" /></a>
+      </div>
+    </div>
+    <div class="h-viewport">
+      <div class="h-track">
+        {C.origin.map((o, i) => (
+          <figure class="h-panel">
+            <div class="media ratio-43 no-wipe"><img src={o.img} alt="" loading="lazy" /></div>
+            <figcaption><b>0{i + 1} · {t(o.h)}</b>{t(o.p)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <img data-parallax="0.12" src={STOCK.atrium} alt="" loading="lazy" />
+    <span class="credit">{tr(ILLUSTRATIVE, lang)}</span>
+    <div class="wrap"><div class="plank-stop" data-plank-stop data-rot="4" style="width:240px;margin-bottom:24px"></div><h2>{t(C.gulfH)}</h2><p>{t(C.gulfP)}</p></div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="grid g3" data-stagger>
+        {C.apps.map((a) => (
+          <a href={href(lang, 'applications')}>
+            <figure>
+              <div class="media ratio-43"><img src={a.img} alt="" loading="lazy" /><span class="cap">{tr(ILLUSTRATIVE, lang)}</span></div>
+              <figcaption><b>{t(a.h)}</b>{t(a.p)}</figcaption>
+            </figure>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap split" style="align-items:start">
+      <div class="reveal">
+        <h2>{t(C.advH)}</h2>
+        <p class="lead">{t(C.advP)}</p>
+        <div class="chat" style="height:auto;min-height:0;margin-top:18px">
+          <div class="chat-log" style="padding:16px">
+            <div class="msg user">{t(C.chatQ)}</div>
+            <div class="msg bot">{t(C.chatA)}
+              <div class="rec"><img src={larch.img} alt="" /><div><b>{tr(larch.name, lang)}</b><div class="why" dir="ltr" style="text-align:start">28 × 140 mm · AB/BC</div></div></div>
+            </div>
+          </div>
+        </div>
+        <a class="btn btn-primary" style="margin-top:16px" href={href(lang, 'advisor')}>{tr(UI.cta.advisor, lang)}</a>
+      </div>
+      <div class="reveal">
+        <div class="plank-stop" data-plank-stop data-rot="0" style="width:140px;margin-bottom:34px"></div>
+        <h2>{t(C.delH)}</h2>
+        <table class="spec" style="margin-top:8px">
+          <tbody>{C.del.map(([k, v]) => <tr><th>{t(k)}</th><td>{t(v)}</td></tr>)}</tbody>
+        </table>
+        <div class="row" style="margin-top:22px">
+          <a class="btn btn-primary" href={href(lang, 'quote')}>{tr(UI.nav.quote, lang)}</a>
+          <a class="btn btn-wa" data-wa href="#"><Icon name="whatsapp" class="icon-sm" /> {tr(UI.cta.whatsappShort, lang)}</a>
+          <a class="link" href={href(lang, 'delivery')}>{tr(UI.cta.learnMore, lang)} <Icon name="arrow" class="icon-sm flip" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="plank" data-plank aria-hidden="true"><i></i></div>
+</Base>
